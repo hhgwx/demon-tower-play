@@ -519,9 +519,9 @@ if(n==='gate')h=go('codex','✦　首领与专属套装图鉴　›','gold')+`<c
 if(n==='back')h=`<div class="well"><h3>${u.scroll?'使用回城符？':'确定强制回城？'}</h3><p>${u.scroll?'保留全部战利品，回城符将消耗。':`将放弃本次战利品，包括新穿上的装备。出发时的装备、金币、宝石和未使用的自带药水会保留。`}</p></div>${btn(u.scroll?'安全回城':'放弃战利品回城',`home(${!u.scroll})`,u.scroll?'gold':'red')}${go('','继续闯关')}`
 if(n==='prize')h=prizeView()
 if(n==='report')h=reportView()
-if(n==='altar')h='<h3>选择一种祝福</h3><p>可叠加，持续到本次冒险结束。关闭即放弃。</p>'+['锋芒 · 攻击 +'+boonPower(u.floor)+'%','磐石 · 防御 +'+boonPower(u.floor)+'%','丰收 · 装备幸运 +'+2*boonPower(u.floor)+'%'].map((t,j)=>btn(t,'chooseBoon('+j+')','gold')).join('')
+if(n==='altar')h='<h3>选择一种祝福</h3><p>每 5 层随机出现一次。祝福可叠加，持续至回城。关闭即放弃。</p>'+['锋芒 · 攻击 +'+boonPower(u.floor)+'%','磐石 · 防御 +'+boonPower(u.floor)+'%','丰收 · 装备幸运 +'+2*boonPower(u.floor)+'%'].map((t,j)=>btn(t,'chooseBoon('+j+')','gold')).join('')
 if(n==='settings')h='<div class="well"><h3>小勇者 · Lv.'+S.lv+'</h3><p>最高通关 '+S.best+' 层</p></div>'+btn(S.mute?'开启音效':'关闭音效',"S.mute=!S.mute;unlockAudio();show('settings')")+go('help','冒险指南')+btn('重置角色','confirmReset()','red')
-if(n==='help')h=(S.report&&!u?go('report','上次冒险记录'):'')+btn(S.mute?'开启音效':'关闭音效',"S.mute=!S.mute;unlockAudio();show('help')")+go('skills','技能树')+[['出发准备','在铁匠铺合成三件旅人武器，在背包直接穿戴。先学习技能，再到战斗配置中装配。攻击栏只激活橙字，辅助栏只激活蓝字。'],['探索与交战','点格子移动，点怪物靠近并自动攻击。按撤离脱战，及时开盾。用底栏放技能和喝药。打开面板暂停战斗。从装备页的「配置」更换三个主动技能和一瓶药水。'],['秘库与装备','装备等级按楼层向下取 5 的倍数，等级影响基础属性，品质增加随机词条。精英掉钥匙，本层使用。尖刺损失 9% 生命，泉水回复 45%，紫晶祭坛可选择祝福。'],['闯关与回城','击败守关者后进入右上角光圈。宝箱和敌人都可能掉落回城符，进入第 10、20、30 层等整十楼层必定激活回城。前十层回城符基础掉率 4%，第十层必定激活。战败保留本次获得的金币，强制回城会放弃本次金币。两者都会失去其他新战利品，保留出发时的物品和未用的自带药水。'],['操作与存档','桌面可用 WASD 移动，Q / E / F 释放技能，R 喝药。进度自动保存在当前浏览器。']].map(([t,d])=>`<div class="well"><h3>${t}</h3><p>${d}</p></div>`).join('')+go('stats','角色属性')
+if(n==='help')h=(S.report&&!u?go('report','上次冒险记录'):'')+btn(S.mute?'开启音效':'关闭音效',"S.mute=!S.mute;unlockAudio();show('help')")+go('skills','技能树')+[['出发准备','在铁匠铺合成三件旅人武器，在背包直接穿戴。先学习技能，再到战斗配置中装配。攻击栏只激活橙字，辅助栏只激活蓝字。'],['探索与交战','点格子移动，点怪物靠近并自动攻击。按撤离脱战，及时开盾。用底栏放技能和喝药。打开面板暂停战斗。从装备页的「配置」更换三个主动技能和一瓶药水。'],['秘库与装备','装备等级按楼层向下取 5 的倍数，等级影响基础属性，品质增加随机词条。精英掉钥匙，本层使用。尖刺损失 9% 生命，泉水回复 45%，每 5 层随机出现一座紫晶祭坛，祝福每 10 层增强。'],['闯关与回城','击败守关者后进入右上角光圈。宝箱和敌人都可能掉落回城符，进入第 10、20、30 层等整十楼层必定激活回城。前十层回城符基础掉率 4%，第十层必定激活。战败保留本次获得的金币，强制回城会放弃本次金币。两者都会失去其他新战利品，保留出发时的物品和未用的自带药水。'],['操作与存档','桌面可用 WASD 移动，Q / E / F 释放技能，R 喝药。进度自动保存在当前浏览器。']].map(([t,d])=>`<div class="well"><h3>${t}</h3><p>${d}</p></div>`).join('')+go('stats','角色属性')
 $('modal').innerHTML=`<div class="page"><header>${n==='prize'?'<span>✦</span>':btn('‹','show()')}<h2>${titles[n]}</h2><span>${funds()}</span></header><article class="${n}">${h}</article><div id="peek"></div><div id="overlay"></div></div>`
 }
 
@@ -1367,7 +1367,7 @@ function snapshotRun(){
  let {bag,gear,gold,gems,bagCap,stock,vial}=S
  return JSON.parse(JSON.stringify({bag,gear,gold,gems,bagCap,stock,vial}))
 }
-function boonPower(f){return Math.min(25,5+2*Math.floor((f-1)/10))}
+function boonPower(f){return Math.min(70,25+5*Math.floor((f-1)/10))}
 function enter(f){
 let old=S.run,open=dungeon(),walls=Array.from({length:N},(_,i)=>i).filter(i=>!open.has(i))
 let ids=[...open].filter(i=>![start,exitTile,...near(start)].includes(i)),foes={},events={}
@@ -1384,11 +1384,18 @@ for(let i=0;i<10;i++){
  foes[id]={t,hp,max:hp,guard:i===0,kind,turn:0,atk:Math.round((10+f*1.7)*[1,1.28,1.6,12][t])}
 }
 events[take(deadEnd)]='vault'
-events[take(i=>i>W*7)]='altar'
+// Keep one random floor for the entire five-floor block, including after reload.
+let blockStart=f-(f-1)%5
+let altarFloor=old?.altarFloor
+if(!(altarFloor>=blockStart&&altarFloor<blockStart+5)){
+ // Legacy saves already generated an altar on the current floor.
+ altarFloor=old&&old.floor>=blockStart&&old.floor<f?old.floor:blockStart+rand(5)
+}
+if(f===altarFloor)events[take(i=>i>W*7)]='altar'
 events[take()]='well'
 
 for(let n=0;n<6;n++)events[take(i=>!deadEnd(i))]='trap'
-S.run={pending:old?.pending||[],before:old?.before||snapshotRun(),blessing:old?.blessing||[0,0,0],version:2,tally:old?.tally||tally(f),floor:f,pos:start,walls,foes,events,chests:[take(deadEnd),take(),take()],scroll:f%10===0||old?.scroll||false,target:null,q:0,e:0,shield:0,keys:0,boons:old?.boons||[0,0,0],log:'击败金冠守关者 · 精英携带秘库钥匙'}
+S.run={altarFloor,pending:old?.pending||[],before:old?.before||snapshotRun(),blessing:old?.blessing||[0,0,0],version:2,tally:old?.tally||tally(f),floor:f,pos:start,walls,foes,events,chests:[take(deadEnd),take(),take()],scroll:f%10===0||old?.scroll||false,target:null,q:0,e:0,shield:0,keys:0,boons:old?.boons||[0,0,0],log:'击败金冠守关者 · 精英携带秘库钥匙'}
 travelLeg=null;held=0;queuedWalk=null;path=[];fx=null;show();draw()
 }
 const locked=u=>Object.values(u.foes).some(m=>m.guard)
@@ -1431,7 +1438,7 @@ draw()
 }
 function chooseBoon(j){
 let u=S.run;if(!u||page!=='altar')return
-u.blessing??=[0,0,0];u.blessing[j]+=boonPower(u.floor);show();draw();toast('祝福生效，持续至回城')
+u.blessing??=[0,0,0];u.blessing[j]+=boonPower(u.floor);show();draw();toast(['攻击','防御','装备幸运'][j]+' +'+boonPower(u.floor)*(j===2?2:1)+'% · 持续至回城')
 }
 function retreat(){
 let u=S.run;if(!u||u.target===null)return
