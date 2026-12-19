@@ -254,8 +254,6 @@ article .batch{position:sticky;bottom:0}
 .townBell{touch-action:manipulation}
 .pack .lockCell{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;font-size:11px;color:#ffd680;background:linear-gradient(#363b56,#20243e);border-color:#626886;padding:0}
 .lockCell span{font-size:16px}
-.toast.lootText{left:0;right:0;bottom:calc(85px + env(safe-area-inset-bottom));width:fit-content;max-width:90%;margin:auto;padding:4px 10px;background:rgba(15,20,46,.30);border:0;border-radius:8px;font-size:13px;line-height:1.45;text-shadow:0 1px 2px #000,0 0 4px #000;animation:lootFade 1.65s both}
-@keyframes lootFade{0%,72%{opacity:1}100%{opacity:0}}
 .flight{position:fixed;width:38px;height:38px;margin:-19px;display:grid;place-items:center;pointer-events:none;z-index:50;font-size:26px;filter:drop-shadow(0 2px 2px #20152f) drop-shadow(0 0 5px #ffda65)}
 
 .itemBase{font-size:16px;font-weight:bold;padding:5px 0}
@@ -264,6 +262,12 @@ article .batch{position:sticky;bottom:0}
 .itemLines small{font-size:11px;color:#b5c4dc}
 .sheet:has(.itemLines){gap:7px}
 .sheet:has(.itemLines) footer{position:sticky;bottom:0;background:#242b46}
+
+#fieldNote:empty{display:none}
+#fieldNote:not(:empty)+#encounter .legend{display:none}
+#fieldNote,.legend{height:24px;line-height:24px;flex:none}
+#fieldNote{background:rgba(15,20,46,.30);color:#ffe29b;font-size:12px;text-align:center;white-space:nowrap;overflow-x:auto;scrollbar-width:none;text-shadow:0 1px 2px #000}
+#encounter{display:contents}
 </style>
 <main id="game"><div id="scene"></div><div id="hud"></div><div id="modal"></div><div id="msg" role="status"></div></main><script>
 const rep=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join(''),g=(x,y,s,a,extra='')=>`<g transform="translate(${x} ${y}) scale(${s})" ${extra}>${a}</g>`,p=(d,c,w=0)=>`<path d="${d}" fill="${c}" stroke="#392839" stroke-width="${w}"/>`,e=(x,y,r,h,c,w=0)=>`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${h}" fill="${c}" stroke="#392839" stroke-width="${w}"/>`,r=(x,y,w,h,c,b=0,t=4)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${t}" fill="${c}" stroke="#392839" stroke-width="${b}"/>`,rot=(a,z)=>`<g transform="rotate(${a})">${z}</g>`,svg=(a,v="0 0 1200 750",w=1200,h=750)=>`<svg width="${w}" height="${h}" viewBox="${v}" stroke-linejoin="round" stroke-linecap="round">${a}</svg>`,wood='#86442e',gold='#ffc645',ice='#c0ebff',ink='#36243b'
@@ -505,10 +509,10 @@ let h='',u=S.run,A=stats()
 if(n==='loadout')h=loadout()
 if(n==='gear')h=resources()+`<footer>${go('equip','穿戴与换装')}${go('loadout','战斗配置')}</footer>`+bagPanel()+'<p>战 · 纯战斗　辅 · 纯辅助　无标记为混合。方向按基础和词条判定。</p>'
 if(n==='equip')h=wardrobe(A)
-if(n==='stats')h=`<div class="well row">${svg(hero(),'-50 -85 100 125',75,99)}<div class="grow">小勇者　Lv.${S.lv}<p>生命值</p>${meter(S.hp,A[3])}<p>经验值</p>${meter(S.xp,100,'background:#39afd6')}</div></div>`+rep(2,j=>`<h3>${j?'辅助属性':'战斗属性'}</h3><div class="well stats">${A.slice(j*4,j*4+4).map((v,k)=>`<div>${label(v,j*4+k)}</div>`).join('')}</div>`)+resources()+`<p>装备、药水和回城幸运上限分别为 120%、80%、100%。百分比词条只提升本件基础属性。</p><footer>${go('equip','穿戴')}${go('skills','技能树')}</footer>`
+if(n==='stats')h=`<div class="well row">${svg(hero(),'-50 -85 100 125',75,99)}<div class="grow">小勇者　Lv.${S.lv}<p>生命值</p>${meter(S.hp,A[3])}<p>经验值</p>${meter(S.xp,100,'background:#39afd6')}</div></div>`+rep(2,j=>`<h3>${j?'辅助属性':'战斗属性'}</h3><div class="well stats">${A.slice(j*4,j?A.length:4).map((v,k)=>`<div>${label(v,j*4+k)}</div>`).join('')}</div>`)+resources()+`<p>装备、药水和回城幸运上限分别为 120%、80%、100%。技能冷却最多缩短 50%，药水回复量最多增加 100%。装备基础属性的百分比加成仅作用于本件。</p><footer>${go('equip','穿戴')}${go('skills','技能树')}</footer>`
 if(n==='box')h=tabs(['仓库 · 取出','背包 · 存入'])+(S.pending.length?btn('领取暂存装备 ×'+S.pending.length,'claimPending()','gold'):'')+inventory(tab?'bag':'box')+`<p>已用 ${S.box.length} / ${S.cap} 格。放在仓库中的装备不会因战败或强制回城丢失。</p>`
 if(n==='forge')h=tabs(['装备合成','宝石镶嵌','宝石合成'])+(tab===2?gemBench():(tab?resources()+'<p>选装备后点击空孔。红晶仅在攻击栏生效，蓝晶仅在辅助栏生效。拆卸无损。</p>':'<p>同等级、同颜色的三件装备可跨部位升色。套装只能与套装合成。选中第三件立即合成，成品放到背包首格，保留首件部位和系列。</p>')+inventory('bag'))
-if(n==='shop')h=tabs(['商品','药水','出售'])+(tab===1?doseShop()+go('loadout','装配药水 ›'):tab===2?'<p>勾选要出售的装备，可跨页选择。确认出售后自动返还全部宝石。</p>'+inventory('bag'):'<div class="offers">'+btn(doseIcon(shopTier(),54)+'药水商柜<small>'+(shopTier()+1)+' 级 · 剩 '+S.supply+' 瓶</small>','switchTab(1)')+btn(icon('bag',54)+'装备箱<small>随机白至蓝装</small><strong>60 金币</strong>','buy(3)')+'</div>')
+if(n==='shop')h=tabs(['商品','药水','出售'])+(tab===1?doseShop()+go('loadout','装配药水 ›'):tab===2?'<p>勾选要出售的装备，可跨页选择。确认出售后自动返还全部宝石。</p>'+inventory('bag'):'<div class="offers">'+btn(doseIcon(shopTier(),54)+'药水商柜<small>'+(shopTier()+1)+' 级 · 剩 '+S.supply+' 瓶</small>','switchTab(1)')+btn(icon('bag',54)+'装备箱<small>白 70% · 绿 20%<br>蓝 10%</small><strong>'+boxPrice+' 金币</strong>','buy(3)')+'</div>')
 if(n==='skills')h=(S.refunded?'<p>旧天赋超出新规则，已按当前等级和首领进度返还可用点数。</p>':'')+skillTree()
 if(n==='codex')h=compendium()
 if(n==='gate')h=go('codex','✦　首领与专属套装图鉴　›','gold')+`<center>${svg(portal(),'-130 -240 260 275',122,128)}<h3>选择起始楼层</h3><p>最深探索 · ${Math.max(S.best,S.record||0)} 层</p></center><p>击败守关者后走向右上角传送门。每 5 层有首领与三选一宝藏，击败每 10 层的大首领可永久解锁新起点。<br>进入每个第 10 层即激活回城。挑战大首领后未能通关，回镇可累积首领研习，最多 4 层。</p><div class="offers">${rep(2+S.best/10,i=>btn(`${realm(i*10+1)[0]} · ${i*10+1} 层<small style="color:inherit">${i*10>S.best?'未解锁':'进入挑战 ›'}`,`enter(${10*i+1})`,'gold',i*10>S.best))}</div><div class="well"><strong>出发前请留意</strong><p>前十层回城符基础掉率 4%，第十层必定激活。战败保留本次获得的金币，强制回城会放弃本次金币。两者都会失去其他新战利品，保留出发时的物品和未用的自带药水。</p></div>`
@@ -607,10 +611,10 @@ function peekAttr(src,i){
 }
 
 
-const doses=[32,42,52,62,72],dosePrice=[15,28,52,90,140]
+const doses=[32,42,52,62,72],dosePrice=[45,84,156,270,420]
 const potionColors=['#ff6376','#ffa249','#64e593','#5ed5ff','#da93ff']
 function potionCount(){return S.stock.reduce((a,b)=>a+b,0)}
-function potionGain(i){return Math.min(100,doses[i]+S.sk[17]*12)}
+function potionGain(i){return Math.min(100,Math.round((doses[i]+S.sk[17]*12)*(100+stats()[9])/10)/10)}
 function addPotion(i,n=1){
  S.stock[i]+=n
  if(!S.stock[S.vial])S.vial=i
@@ -651,7 +655,7 @@ function initKit(){
  S.sp=budget()-spent()
 }
 function cdKey(i){return i===0?'q':i===3?'e':'cd'+i}
-function skillCooldown(i){return ({0:5-S.sk[10]+S.sk[13]*2,3:9-S.sk[18],27:6,28:9,29:11,30:16,31:10,32:12})[i]}
+function skillCooldown(i){let base=({0:5-S.sk[10]+S.sk[13]*2,3:9-S.sk[18],27:6,28:9,29:11,30:16,31:10,32:12})[i];return Math.round(base*(100-stats()[8])/10)/10}
 function equipSkill(slot,i){
  if(!actives.includes(i)||!S.sk[i]||slot<0||slot>2)return
  let old=S.bar.indexOf(i)
@@ -664,8 +668,8 @@ function combatKeys(u){
  return S.bar.map((i,j)=>{
   if(i===null)return go('loadout','＋<br>空槽')
   let time=u[cdKey(i)]
-  return btn(skillArt(i,36)+(time?time+' 秒':skills[i]),`cast(${j})`,'',!!time)
- }).join('')+btn(doseIcon(S.vial)+(u.potCD?u.potCD+' 秒':'×'+S.stock[S.vial]),'drink()','',!!u.potCD)+go('equip',icon('bag')+'装备')
+  return btn(skillArt(i,36)+(time?Math.ceil(time)+' 秒':skills[i]),`cast(${j})`,'',!!time)
+ }).join('')+btn(doseIcon(S.vial)+(u.potCD?Math.ceil(u.potCD)+' 秒':'×'+S.stock[S.vial]),'drink()','',!!u.potCD)+go('equip',icon('bag')+'装备')
 }
 function skillEffects(id){
  let u=S.run,m=u.foes[u.target],rank=S.sk[id]
@@ -700,7 +704,7 @@ function affinity(o){
 function affixRange(j,q,level,percent){
  let tier=Math.floor(level/5)
  if(percent)return [Math.min(70,12+4*q+2*tier),Math.min(100,28+8*q+3*tier)]
- let unit=[2,1,2,10,3,3,3,4][j],scale=1+tier*([0,1,3].includes(j)?.15:.06)
+ let unit=[2,1,2,10,3,3,3,4,2,4][j],scale=1+tier*([0,1,3].includes(j)?.15:.06)
  return [Math.round(unit*scale),Math.round(unit*(2+.45*q)*scale)]
 }
 function affixRow([j,v,percent,min,max,applied]){
@@ -712,7 +716,7 @@ function roll(q=0,k=rand(6),set=rand(4)==0,level=0,mode=null){
  // One base stat, then individual bonus rolls. Duplicate bonus rolls stack.
  let side=mode||1+rand(2),pure=mode!==null?mode>0:rand(100)<[52,40,30,24,18][q]
  let base=foundations(k,q,level).map((v,i)=>((i<4)===(side===1))?v:0)
- let affix=Array(8).fill(0),lines=[],pool=[]
+ let affix=Array(attrs.length).fill(0),lines=[],pool=[]
  for(let i=0;i<=q;i++){
   if(!pool.length)pool=attrs.map((_,j)=>j).filter(j=>!base[j]&&(!pure||((j<4)===(side===1))))
   let options=!pure&&i===0?pool.filter(j=>(j<4)!==(side===1)):pool
@@ -1212,7 +1216,7 @@ function signatureFX(action){
 const levelAt=f=>Math.floor(f/5)*5
 const mainStat=[0,1,2,3,1,0],aidStat=[4,5,6,7,6,4]
 function foundations(k,q,level){
- let base=Array(8).fill(0),tier=level/5
+ let base=Array(attrs.length).fill(0),tier=level/5
  base[mainStat[k]]=Math.round([5,3,5,27,2,4][k]*(1+q*.36)+[4,2,.45,21,1.5,3][k]*tier)
  base[aidStat[k]]=4+q*2+tier
  return base
@@ -1234,7 +1238,7 @@ function mastery(f){return Math.min(4,S.study[f]||0)}
 function chapterPower(f){return [1,1.08,1.22,1.5,4.5][mastery(f)]}
 
 
-const $=id=>document.getElementById(id),rand=n=>Math.floor(Math.random()*n),pick=a=>a[rand(a.length)],slots=['武器','衣服','戒指','头盔','鞋子','项链'],colors=['#fff','#8df686','#63caff','#e49aff','#ffbf52'],quality=['白','绿','蓝','紫','橙'],attrs=['攻击力','防御力','暴击率','生命','装备幸运','药水幸运','回城幸运','经验加成'],skills=['烈焰斩','灼魂','战神','冰晶盾','回春','坚壁','寻宝','采药','归途'],desc=['造成 250% 攻击伤害，每级再加 50%','每级攻击 +4','每级暴击 +8%','抵挡 1 + 等级 次攻击','开盾时每级回复 8% 生命','每级防御 +2','每级装备幸运 +6%','每级药水幸运 +8%','每级回城幸运 +8%']
+const $=id=>document.getElementById(id),rand=n=>Math.floor(Math.random()*n),pick=a=>a[rand(a.length)],slots=['武器','衣服','戒指','头盔','鞋子','项链'],colors=['#fff','#8df686','#63caff','#e49aff','#ffbf52'],quality=['白','绿','蓝','紫','橙'],attrs=['攻击力','防御力','暴击率','生命','装备幸运','药水幸运','回城幸运','经验加成','技能冷却缩减','药水回复加成'],skills=['烈焰斩','灼魂','战神','冰晶盾','回春','坚壁','寻宝','采药','归途'],desc=['造成 250% 攻击伤害，每级再加 50%','每级攻击 +4','每级暴击 +8%','抵挡 1 + 等级 次攻击','开盾时每级回复 8% 生命','每级防御 +2','每级装备幸运 +6%','每级药水幸运 +8%','每级回城幸运 +8%']
 initTalents()
 let S=JSON.parse(localStorage.getItem('bellTower1'))||{bag:[roll(0,0,false,0,1),roll(0,0,false,0,1),roll(0,0,false,0,1),roll(0,1,false,0,1),roll(0,2,true,0,1)],gear:Array(12).fill(null),box:[],cap:30,gold:250,pot:0,gems:[1,1],lv:1,xp:0,sp:2,sk:[],best:0,hp:150,run:null},page='',timer,tab=0
 if(S.gear.length===6){
@@ -1261,12 +1265,12 @@ function fuseGem(id){
  refreshSelection();toast('合成成功 · '+crystal(id+2).name)
 }
 function stats(gear=S.gear){
-let [a,b,c,d,f,h,i,j,k]=S.sk,A=[16+S.lv*2+b*4,3+Math.floor(S.lv/2)+h*2,8+c*8,140+S.lv*10,i*6,j*8,k*8,0]
+let [a,b,c,d,f,h,i,j,k]=S.sk,A=[16+S.lv*2+b*4,3+Math.floor(S.lv/2)+h*2,8+c*8,140+S.lv*10,i*6,j*8,k*8,0,0,0]
 let boost=[0,0]
 gear.forEach((o,n)=>{
  if(!o)return
  let color=n<6?0:1,start=color*4
- for(let m=start;m<start+4;m++)A[m]+=o.a[m]
+ for(let m=start;m<(color?attrs.length:4);m++)A[m]+=o.a[m]??0
  for(let id of o.sockets)if(id!==null&&id%2===color){
   let gem=crystal(id)
   A[start]+=gem.flat;boost[color]+=gem.percent
@@ -1283,14 +1287,23 @@ if(S.run?.blessing){
  let [atk,def,luck]=S.run.blessing
  A[0]=Math.round(A[0]*(100+atk)/100);A[1]=Math.ceil(A[1]*(100+def)/100);A[4]+=luck*2
 }
-A[2]=Math.min(100,A[2])
+A[2]=Math.min(100,A[2]);A[8]=Math.min(50,A[8]);A[9]=Math.min(100,A[9])
 for(let j=4;j<=6;j++){
  let cap=[120,80,100][j-4],knee=cap/2
  if(A[j]>knee)A[j]=Math.round(cap-knee*knee/A[j])
 }
 return A
 }
-function toast(t,loot=false){$('msg').innerHTML=`<div class="toast ${loot?"lootText":""}">${t}</div>`;clearTimeout(timer);timer=setTimeout(()=>$('msg').innerHTML='',loot?1650:2600)}
+function toast(t,loot=false){
+ clearTimeout(timer)
+ let note=S.run&&!page&&$('fieldNote')
+ $('msg').innerHTML=''
+ if(note){
+  note.textContent=t
+  note.scrollLeft=0
+ }else $('msg').innerHTML=`<div class="toast">${t}</div>`
+ timer=setTimeout(()=>{if(note)note.textContent='';else $('msg').innerHTML=''},loot?2600:2200)
+}
 function btn(t,fn,c='',off=false){return `<button class="${c}" onclick="${fn}" ${off?'disabled':''}>${t}</button>`}
 const go=(n,t,c)=>btn(t,`show('${n}')`,c),meter=(v,m,color='')=>`<div class="meter"><b style="width:${100*v/m}%;${color}"></b><span>${v} / ${m}</span></div>`,label=(v,i)=>attrs[i]+' +'+v+([0,1,3].includes(i)?'':'%')
 function syncCostume(){if(!S.run)$('scene').innerHTML=town();else draw()}
@@ -1300,10 +1313,12 @@ function deposit(i){if(S.box.length>=S.cap)return toast('仓库已满');S.box.pu
 function withdraw(i){if(S.bag.length>=S.bagCap)return toast("背包已满");S.bag.push(...S.box.splice(i,1));show('box')}
 function pay(v){if(S.gold<v){toast('金币不足');return false}S.gold-=v;return true}
 
+const boxPrice=300
+function shopQuality(n){return n<70?0:n<90?1:2}
 function buy(i){
  if(i!==3)return
  if(S.bag.length>=S.bagCap)return toast('背包已满')
- if(pay(60)){S.bag.push(roll(rand(3)));show('shop');toast('购买成功')}
+ if(pay(boxPrice)){let o=roll(shopQuality(rand(100)));S.bag.push(o);show('shop');toast('获得 '+quality[o.q]+'色'+itemName(o))}
 }
 
 
@@ -1494,7 +1509,7 @@ function draw(){
  })
  if(rebuild){
   mountedFloor=u
-  $('scene').innerHTML='<div class="expedition" id="zone"></div>'+stretch(z+'<g id="field">'+cells+'</g><g id="walker" pointer-events="none"></g>','0 0 720 1200','board')+'<div id="encounter"></div>'
+  $('scene').innerHTML='<div class="expedition" id="zone"></div>'+stretch(z+'<g id="field">'+cells+'</g><g id="walker" pointer-events="none"></g>','0 0 720 1200','board')+'<div id="fieldNote" role="status"></div><div id="encounter"></div>'
  }
  let walker=$('walker')
  let art=e(0,25,32,12,'#ffdf8e')+e(0,27,30,10,'#17162a99')+g(0,13,.64,hero())+(u.shield?e(0,0,37,37,'#88dfff42'):'')
@@ -1641,13 +1656,24 @@ function home(loss,reason='强制回城'){
 if(typeof requestAnimationFrame==='function')requestAnimationFrame(travelFrame)
 const BEAT=620
 let cooldownClock=0
+function tickCooldowns(u,tenths){
+ let changed=false
+ for(let key of [...actives.map(cdKey),'potCD'])if(u[key]>0){
+  let prev=u[key]
+  u[key]=Math.max(0,Math.round(prev*10)-tenths)/10
+  if(Math.ceil(prev)!==Math.ceil(u[key]))changed=true
+ }
+ return changed
+}
 setInterval(()=>{
  let u=S.run,now=Date.now()
  if(!u||page||document.hidden){cooldownClock=now;return}
  let refresh=false
- if(now-cooldownClock>=1000){
-  cooldownClock=now
-  for(let key of [...actives.map(cdKey),'potCD'])if(u[key]>0){u[key]--;refresh=true}
+ if(!cooldownClock)cooldownClock=now
+ let ticks=Math.floor((now-cooldownClock)/100)
+ if(ticks>0){
+  cooldownClock+=ticks*100
+  refresh=tickCooldowns(u,ticks)
  }
  if(u.target!==null&&now>=u.next){u.next=now+BEAT;strike(1);draw()}
  else if(refresh)hud()
