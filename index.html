@@ -274,6 +274,11 @@ article .batch{position:sticky;bottom:0}
 .relicOrbit{transform-origin:0 0;animation:relicSpin 4s linear infinite}
 @keyframes relicSpin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.relicOrbit{animation:none}}
+
+.duel .guardKey{min-width:92px;min-height:42px;margin:5px 0;color:#efffff;font-weight:bold;background:linear-gradient(#298aaf,#163f75);box-shadow:inset 0 0 0 2px #75dfff,0 2px 4px #101425}
+.duel .guardKey:disabled{opacity:.75}
+.duel section>.row{gap:4px}
+@media(max-width:355px){.duel section>.row{font-size:11px}.duel .guardKey{min-width:76px;padding:4px}}
 </style>
 <main id="game"><div id="scene"></div><div id="hud"></div><div id="modal"></div><div id="msg" role="status"></div></main><script>
 const rep=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join(''),g=(x,y,s,a,extra='')=>`<g transform="translate(${x} ${y}) scale(${s})" ${extra}>${a}</g>`,p=(d,c,w=0)=>`<path d="${d}" fill="${c}" stroke="#392839" stroke-width="${w}"/>`,e=(x,y,r,h,c,w=0)=>`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${h}" fill="${c}" stroke="#392839" stroke-width="${w}"/>`,r=(x,y,w,h,c,b=0,t=4)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${t}" fill="${c}" stroke="#392839" stroke-width="${b}"/>`,rot=(a,z)=>`<g transform="rotate(${a})">${z}</g>`,svg=(a,v="0 0 1200 750",w=1200,h=750)=>`<svg width="${w}" height="${h}" viewBox="${v}" stroke-linejoin="round" stroke-linecap="round">${a}</svg>`,wood='#86442e',gold='#ffc645',ice='#c0ebff',ink='#36243b'
@@ -573,13 +578,13 @@ if(n==='forge')h=tabs(['装备合成','宝石镶嵌','宝石合成'])+(tab===2?g
 if(n==='shop')h=tabs(['商品','药水','出售'])+(tab===1?doseShop()+go('loadout','装配药水 ›'):tab===2?'<p>勾选要出售的装备，可跨页选择。确认出售后自动返还全部宝石。</p>'+inventory('bag'):'<div class="offers">'+btn(doseIcon(shopTier(),54)+'药水商柜<small>'+(shopTier()+1)+' 级 · 剩 '+S.supply+' 瓶</small>','switchTab(1)')+btn(icon('bag',54)+'装备箱<small>白 70% · 绿 20%<br>蓝 10%</small><strong>'+boxPrice+' 金币</strong>','buy(3)')+'</div>')
 if(n==='skills')h=(S.refunded?'<p>旧天赋超出新规则，已按当前等级和首领进度返还可用点数。</p>':'')+skillTree()
 if(n==='codex')h=compendium()
-if(n==='gate')h=go('codex','✦　首领与专属套装图鉴　›','gold')+`<center>${svg(portal(),'-130 -240 260 275',122,128)}<h3>选择起始楼层</h3><p>最深探索 · ${Math.max(S.best,S.record||0)} 层</p></center><p>击败守关者后走向右上角传送门。每 5 层有首领与三选一宝藏。小首领有 25% 概率掉落星辉套装，大首领有 40% 概率掉落主题套装，均为蓝色及以上。击败每 10 层的大首领可永久解锁新起点。<br>进入每个第 10 层即激活回城。挑战大首领后未能通关，回镇可累积首领研习，最多 4 层。</p><div class="offers">${rep(2+S.best/10,i=>btn(`${realm(i*10+1)[0]} · ${i*10+1} 层<small style="color:inherit">${i*10>S.best?'未解锁':'进入挑战 ›'}`,`enter(${10*i+1})`,'gold',i*10>S.best))}</div><div class="well"><strong>出发前请留意</strong><p>前十层回城符基础掉率 4%，第十层必定激活。战败保留本次获得的金币，强制回城会放弃本次金币。两者都会失去其他新战利品，保留出发时的物品和未用的自带药水。</p></div>`
+if(n==='gate')h=go('codex','✦　首领与专属套装图鉴　›','gold')+`<center>${svg(portal(),'-130 -240 260 275',122,128)}<h3>选择起始楼层</h3><p>最深探索 · ${Math.max(S.best,S.record||0)} 层</p></center><p>击败守关者后走向右上角传送门。每 5 层有首领与三选一宝藏。大首领战从第 12 次出手起，每 3 次出手使治疗效果降低 20%，最多降低 80%。小首领有 25% 概率掉落星辉套装，大首领有 40% 概率掉落主题套装，均为蓝色及以上。击败每 10 层的大首领可永久解锁新起点。<br>进入每个第 10 层即激活回城。挑战大首领后未能通关，回镇可累积首领研习，最多 4 层。</p><div class="offers">${rep(2+S.best/10,i=>btn(`${realm(i*10+1)[0]} · ${i*10+1} 层<small style="color:inherit">${i*10>S.best?'未解锁':'进入挑战 ›'}`,`enter(${10*i+1})`,'gold',i*10>S.best))}</div><div class="well"><strong>出发前请留意</strong><p>前十层回城符基础掉率 4%，第十层必定激活。战败保留本次获得的金币，强制回城会放弃本次金币。两者都会失去其他新战利品，保留出发时的物品和未用的自带药水。</p></div>`
 if(n==='back')h=`<div class="well"><h3>${u.scroll?'使用回城符？':'确定强制回城？'}</h3><p>${u.scroll?'保留全部战利品，回城符将消耗。':`将放弃本次战利品，包括新穿上的装备。出发时的装备、金币、宝石和未使用的自带药水会保留。`}</p></div>${btn(u.scroll?'安全回城':'放弃战利品回城',`home(${!u.scroll})`,u.scroll?'gold':'red')}${go('','继续闯关')}`
 if(n==='prize')h=prizeView()
 if(n==='report')h=reportView()
 if(n==='altar')h='<h3>选择一种祝福</h3><p>每 5 层随机出现一次。祝福可叠加，持续至回城。关闭即放弃。</p>'+['锋芒 · 攻击 +'+boonPower(u.floor)+'%','磐石 · 防御 +'+boonPower(u.floor)+'%','丰收 · 装备幸运 +'+2*boonPower(u.floor)+'%'].map((t,j)=>btn(t,'chooseBoon('+j+')','gold')).join('')
 if(n==='settings')h='<div class="well"><h3>小勇者 · Lv.'+S.lv+'</h3><p>最高通关 '+S.best+' 层</p></div>'+btn(S.mute?'开启音效':'关闭音效',"S.mute=!S.mute;unlockAudio();show('settings')")+go('help','冒险指南')+btn('重置角色','confirmReset()','red')
-if(n==='help')h=(S.report&&!u?go('report','上次冒险记录'):'')+btn(S.mute?'开启音效':'关闭音效',"S.mute=!S.mute;unlockAudio();show('help')")+go('skills','技能树')+[['出发准备','在铁匠铺合成三件旅人武器，在背包直接穿戴。先学习技能，再到战斗配置中装配。攻击栏只激活橙字，辅助栏只激活蓝字。'],['探索与交战','点格子移动，点怪物靠近并自动攻击。按撤离脱战，及时开盾。用底栏放技能和喝药。打开面板暂停战斗。从装备页的「配置」更换三个主动技能和一瓶药水。'],['秘库与装备','装备等级按楼层向下取 5 的倍数，等级影响基础属性，品质增加随机词条。精英掉钥匙，本层使用。尖刺损失 9% 生命，泉水回复 45%，每 5 层随机出现一座紫晶祭坛，祝福每 10 层增强。'],['闯关与回城','击败守关者后进入右上角光圈。宝箱和敌人都可能掉落回城符，进入第 10、20、30 层等整十楼层必定激活回城。前十层回城符基础掉率 4%，第十层必定激活。战败保留本次获得的金币，强制回城会放弃本次金币。两者都会失去其他新战利品，保留出发时的物品和未用的自带药水。'],['操作与存档','桌面可用 WASD 移动，Q / E / F 释放技能，R 喝药。进度自动保存在当前浏览器。']].map(([t,d])=>`<div class="well"><h3>${t}</h3><p>${d}</p></div>`).join('')+go('stats','角色属性')
+if(n==='help')h=(S.report&&!u?go('report','上次冒险记录'):'')+btn(S.mute?'开启音效':'关闭音效',"S.mute=!S.mute;unlockAudio();show('help')")+go('skills','技能树')+[['出发准备','在铁匠铺合成三件旅人武器，在背包直接穿戴。先学习技能，再到战斗配置中装配。攻击栏只激活橙字，辅助栏只激活蓝字。'],['探索与交战','点格子移动，点怪物靠近并自动攻击。第一次接战自动先手，1.6 秒后敌人还击。点格挡或按空格，使下一次实际受伤减少 80%，并反击 150% 攻击力，触发后冷却 6 秒。按撤离脱战。用底栏放技能和喝药。打开面板暂停战斗。从装备页的「配置」更换三个主动技能和一瓶药水。'],['秘库与装备','装备等级按楼层向下取 5 的倍数，等级影响基础属性，品质增加随机词条。精英掉钥匙，本层使用。尖刺损失 9% 生命，泉水回复 45%，每 5 层随机出现一座紫晶祭坛，祝福每 10 层增强。'],['闯关与回城','击败守关者后进入右上角光圈。宝箱和敌人都可能掉落回城符，进入第 10、20、30 层等整十楼层必定激活回城。前十层回城符基础掉率 4%，第十层必定激活。战败保留本次获得的金币，强制回城会放弃本次金币。两者都会失去其他新战利品，保留出发时的物品和未用的自带药水。'],['操作与存档','桌面可用 WASD 移动，Q / E / F 释放技能，R 喝药。进度自动保存在当前浏览器。']].map(([t,d])=>`<div class="well"><h3>${t}</h3><p>${d}</p></div>`).join('')+go('stats','角色属性')
 $('modal').innerHTML=`<div class="page"><header>${n==='prize'?'<span>✦</span>':btn('‹','show()')}<h2>${titles[n]}</h2><span>${funds()}</span></header><article class="${n}">${h}</article><div id="peek"></div><div id="overlay"></div></div>`
 }
 
@@ -1056,7 +1061,7 @@ function bossDanger(u,m,mult){
  }
  if(special&&idx===4&&S.hp>stats()[3]/2)power/=2
  let defense=special&&[4,5,9].includes(idx)?0:stats()[1]
- return Math.max(1,Math.round(power-defense+(m.burn?m.atk*.45:0)))
+ return mitigate(power+(m.burn?m.atk*.35:0),defense)
 }
 function advice(u,m){
  if(m.t!==3)return ''
@@ -1296,7 +1301,7 @@ function lootOdds(t,luck){
  return Math.min(.85,[.024,.085,0,0,.065,.23][t<0?3-t:t]*(1+Math.max(0,Math.min(luck,120))/100))
 }
 function mastery(f){return Math.min(4,S.study[f]||0)}
-function chapterPower(f){return [1,1.08,1.22,1.5,4.5][mastery(f)]}
+function chapterPower(f){return [1,1.08,1.22,1.45,3.6][mastery(f)]}
 
 
 const $=id=>document.getElementById(id),rand=n=>Math.floor(Math.random()*n),pick=a=>a[rand(a.length)],slots=['武器','衣服','戒指','头盔','鞋子','项链'],colors=['#fff','#8df686','#63caff','#e49aff','#ffbf52'],quality=['白','绿','蓝','紫','橙'],attrs=['攻击力','防御力','暴击率','生命','装备幸运','药水幸运','回城幸运','经验加成','技能冷却缩减','药水回复加成'],skills=['烈焰斩','灼魂','战神','冰晶盾','回春','坚壁','寻宝','采药','归途'],desc=['造成 250% 攻击伤害，每级再加 50%','每级攻击 +4','每级暴击 +8%','抵挡 1 + 等级 次攻击','开盾时每级回复 8% 生命','每级防御 +2','每级装备幸运 +6%','每级药水幸运 +8%','每级回城幸运 +8%']
@@ -1326,7 +1331,7 @@ function fuseGem(id){
  refreshSelection();toast('合成成功 · '+crystal(id+2).name)
 }
 function stats(gear=S.gear){
-let [a,b,c,d,f,h,i,j,k]=S.sk,A=[16+S.lv*2+b*4,3+Math.floor(S.lv/2)+h*2,8+c*8,140+S.lv*10,i*6,j*8,k*8,0,0,0]
+let [a,b,c,d,f,h,i,j,k]=S.sk,A=[17+S.lv*2+b*4,5+Math.floor(S.lv*.65)+h*3,8+c*8,180+S.lv*12,i*6,j*8,k*8,0,0,0]
 let boost=[0,0]
 gear.forEach((o,n)=>{
  if(!o)return
@@ -1410,7 +1415,7 @@ if(S.run){
  delete S.run.oil
  for(let id in S.run.events)if(S.run.events[id]==='torch')delete S.run.events[id]
  if(S.run.floor%10===0)S.run.scroll=true
- S.run.next=Date.now()
+ S.run.next=Date.now()+1500
 }
 function dungeon(){
 let open=new Set([start]),stack=[start]
@@ -1442,8 +1447,8 @@ let guard=take(i=>i<4*W&&i%W>=4)
 for(let i=0;i<10;i++){
  let t=i===0?(f%10===0?3:f%5===0?2:1):i<=2?1:0
  let id=i===0?guard:take(),kind=i===0?'warden':pick(realm(f)[11].split(' '))
- let hp=Math.round((60+f*15+f*f*.055)*[1,2,4,70*[1.12,1.45,1,1,1.2,1,1.2,1,1,1.1][chapter(f)%10]][t]*(kind==='stone'?1.35:1))
- foes[id]={t,hp,max:hp,guard:i===0,kind,turn:0,atk:Math.round((10+f*1.7)*[1,1.28,1.6,12][t])}
+ let hp=Math.round((75+f*15+f*f*.055)*[1,1.85,4.5,(70+Math.min(90,f*1.15))*[1.12,1.45,1,1,1.2,1,1.2,1,1,1.1][chapter(f)%10]][t]*(kind==='stone'?1.35:1))
+ foes[id]={t,hp,max:hp,guard:i===0,kind,turn:0,atk:Math.round((10+f*1.55)*[1,1.25,1.65,8][t])}
 }
 events[take(deadEnd)]='vault'
 // Keep one random floor for the entire five-floor block, including after reload.
@@ -1481,7 +1486,7 @@ path=v;if(typeof requestAnimationFrame!=="function"||u.foes[path[0]])step()
 function step(){
 let u=S.run;if(!u||page||document.hidden||!path.length||u.target!==null)return
 let i=path.shift()
-if(u.foes[i]){u.target=i;u.chain=0;path=[];u.log='';u.next=Date.now()+BEAT;cue('battle');strike(1)}
+if(u.foes[i]){u.target=i;u.chain=0;path=[];u.log='';u.next=Date.now()+1600;cue('battle');openFight(u,u.foes[i])}
 else if(i===exitTile){path=[];if(locked(u))return toast('先击败守关者');return enter(u.floor+1)}
 else{
  u.pos=i
@@ -1504,7 +1509,7 @@ u.blessing??=[0,0,0];u.blessing[j]+=boonPower(u.floor);show();draw();toast(['攻
 }
 function retreat(){
 let u=S.run;if(!u||u.target===null)return
-u.target=null;fx=null;u.log='已撤离，敌人保留剩余生命';draw()
+u.target=null;u.braced=false;fx=null;u.log='已撤离，敌人保留剩余生命';draw()
 }
 function collectGear(o){
  let u=S.run
@@ -1603,7 +1608,7 @@ function duel(u,m,light){
  let attack=fx?.d,guard=fx?.kind==='block',skill=fx?.kind==='cut'
  let z=g(-65,-30,1.32,arenaArt(biome(u)))+e(98,203,54,11,'#17132d99')+e(308,203,62,11,'#17132d99')
  z+='<g transform="translate(0,26)">'
- let player=hero()+(u.shield?e(0,-20,49,64,'#5ddfff4d')+'<ellipse rx="49" ry="64" cy="-20" fill="none" stroke="#b6fafe" stroke-width="3"/>':'')
+ let player=hero()+((u.shield||u.braced||fx?.parry)?e(0,-20,49,64,'#5ddfff4d')+'<ellipse rx="49" ry="64" cy="-20" fill="none" stroke="#b6fafe" stroke-width="3"/>':'')
  z+=g(94,139,1.22,`<g class="${attack?fx.skill>=27?'channel':skill?'pounce power':'pounce':'bob'}">${player}</g>`)
  z+=g(302,131,m.t===3?1.31:m.t>1?1.62:1.52,`<g class="${dead?'collapse':counter?(['spore','ghost','bat'].includes(m.kind)?'caster':'maul'):attack?'impact':'bob'}">${creature(m)}</g>`)
  if(fx?.skill>=27)z+=abilityFX(fx.skill)
@@ -1618,11 +1623,11 @@ function duel(u,m,light){
  if(guard||fx?.kind==='heal')z+=g(95,118,1,motion('surge',rep(12,j=>rot(j*30,g(0,83,.85,guard?jewel(0,0,1.3,ice):r(-3,-10,6,20,'#85ffbc')+r(-10,-3,20,6,'#85ffbc'))))))
  let float=(x,t,c)=>`<text x="${x}" y="70" text-anchor="middle" class="damage" style="animation-delay:${x<150&&counter?290:100}ms" font-weight="900" font-size="26" stroke="#191127" stroke-width="4" paint-order="stroke" fill="${c}">${t}</text>`
  if(attack)z+=float(304,(fx.crit?'暴击 ':'')+'−'+fx.d,fx.crit?'#fff579':'white')
- if(fx?.action)z+=float(107,fx.v?'−'+fx.v:counter?'格挡':action,fx.v?'#ff796a':'#8cfbff')
+ if(fx?.action)z+=float(107,fx.parry?'格挡 −'+fx.v:fx.v?'−'+fx.v:counter?'格挡':action,fx.v&&!fx.parry?'#ff796a':'#8cfbff')
  if(guard||fx?.kind==='heal')z+=float(107,guard?'冰晶盾':'回复',guard?ice:'#81ffab')
  z+='</g>'
  let status=m.freeze?'冻结 ×'+m.freeze:m.burn?'灼烧中':m.web?'蛛网禁药':m.poison?'中毒 ×'+m.poison:m.mark?'标记 ×'+m.mark:m.fire?'灼烧 ×'+m.fire:m.t===3&&m.hp<m.max/2?'狂暴':'交锋'
- return `<div class="duel ${dead?'finisher':''}"><section class="${skill||fx?.crit||special?'slam':''}" style="--glow:${light}"><div class="row"><h3>${enemy(m)}</h3>${btn('撤离','retreat()')}</div>${meter(Math.max(0,m.hp),m.max)}<div class="theatre">${stretch(z,'0 0 420 260','arena')}<b>${dead?'击破':fx?.skill!=null?skills[fx.skill]:guard?'冰晶盾':fx?.kind==='heal'?'药水':special?action:status}</b></div><div class="row"><strong>护盾 ×${u.shield}</strong><span>${action?'敌方 · '+action:status}</span><span>连击 ${u.chain||0}</span></div>${meter(S.hp,stats()[3],'background:linear-gradient(#88e79c,#21976c)')}</section></div>`
+ return `<div class="duel ${dead?'finisher':''}"><section class="${skill||fx?.crit||special?'slam':''}" style="--glow:${light}"><div class="row"><h3>${enemy(m)}</h3>${btn('撤离','retreat()')}</div>${meter(Math.max(0,m.hp),m.max)}<div class="theatre">${stretch(z,'0 0 420 260','arena')}<b>${dead?'击破':fx?.parry?'格挡反击':u.braced?'架盾 · 减伤 80%':fx?.skill!=null?skills[fx.skill]:guard?'冰晶盾':fx?.kind==='heal'?'药水':special?action:status}</b></div><div class="row"><strong>护盾 ×${u.shield}${fatigue(m)?`<br><small>治疗 −${fatigue(m)}%</small>`:""}</strong><span>${action?'敌方 · '+action:status}</span><button id="guardKey" class="guardKey" onclick="brace()" ${u.braced||u.guardCD||dead?"disabled":""}>${guardLabel(u)}</button></div>${meter(S.hp,stats()[3],'background:linear-gradient(#88e79c,#21976c)')}</section></div>`
 }
 
 let audioCtx
@@ -1659,15 +1664,40 @@ function intention(m){
  if(m.kind==='stone'&&n%3===2)return ['硬化',.6]
  return [m.t>=2&&m.hp<m.max/2?'狂怒':'普攻',m.t>=2&&m.hp<m.max/2?1.5:1]
 }
+function beat(m){return [980,1100,1200,1300][m.t]}
+function openFight(u,m){
+ // Retreat and re-entry cannot grant repeat opening attacks.
+ if(m.engaged||m.turn>0)return
+ m.engaged=true
+ strike(1,0,true)
+}
+function brace(){
+ let u=S.run
+ if(!u||page||u.target===null||u.braced||u.guardCD)return
+ u.braced=true
+ fx={kind:'block'};cue('block');draw()
+}
+function guardLabel(u){return u.braced?'架盾中':u.guardCD?'格挡 '+Math.ceil(u.guardCD)+'秒':'格挡'}
+function mitigate(power,armor){
+ return Math.max(1,Math.round(power*(.18+.82*power/(power+1.6*armor))))
+}
 function incoming(u,m){
  let [type,mult]=intention(m)
- if(m.t===3)return Math.min(bossDanger(u,m,mult),Math.ceil(stats()[3]*(mult>1.5?.6:.34)))
- if(!mult||u.shield)return 0
- return Math.max(1,Math.round(m.atk*mult*(S.sk[26]?1.2:1)-(type==='腐蚀'?0:stats()[1])))
+ if(!mult)return 0
+ let a=stats(),boss=m.t===3
+ if(!boss&&u.shield)return 0
+ let hit=boss?bossDanger(u,m,mult):mitigate(m.atk*mult*(S.sk[26]?1.2:1),a[1]*(type==='腐蚀'?.35:1))
+ if(!hit)return 0
+ let heavy=mult>=1.5
+ let cap=[.09,.115,.14,.205][m.t]*(heavy?1.65:1)
+ let armor=boss&&m.turn%3===2&&[4,5,9].includes(bossIndex(m,u))?0:a[1]
+ let limit=cap*(.72+.28*(10+u.floor)/(10+u.floor+armor))
+ let damage=Math.min(hit,Math.ceil(a[3]*limit))
+ return u.braced?Math.ceil(damage*.2):damage
 }
-function strike(mult,id=0){
+function strike(mult,id=0,opening=false){
  let u=S.run,m=u.foes[u.target],a=stats(),crit=rand(100)<a[2],skill=mult!==1
- let [action]=intention(m),v=incoming(u,m)
+ let [action]=intention(m),v=skill||opening?0:incoming(u,m)
  let d=Math.round(a[0]*mult*(crit?2+.4*S.sk[12]:1)*(m.hp<m.max*.35?1+S.sk[11]*.25:1)*(S.sk[26]?1.4:1)*(action==='硬化'?.5:1))
  if(m.t===3){u.attempt=u.floor;d=Math.round(d*chapterPower(u.floor))}
  d=bossStrike(u,m,skill&&id===0,d)
@@ -1675,35 +1705,46 @@ function strike(mult,id=0){
  if(!skill&&m.poison){d+=Math.ceil(a[0]*.65);m.poison--}
  if(skill&&id===0)m.fire=S.sk[9]?3:0
  if(!skill&&m.fire){d+=Math.ceil(a[0]*.25*S.sk[9]);m.fire--}
- if(S.sk[14])S.hp=Math.min(a[3],S.hp+Math.ceil(Math.min(d*.15,a[3]*.06)))
+ if(S.sk[14])S.hp=Math.min(a[3],S.hp+Math.ceil(Math.min(d*.15,a[3]*.06)*(100-fatigue(m))/100))
  m.hp-=d
  u.chain=(u.chain||0)+1
  fx={kind:skill?'cut':'hit',crit,d,v:0,action:'',id:u.target}
- if(m.hp>0&&!skill){
+ if(m.hp>0&&!skill&&!opening){
   if(m.freeze)m.freeze--
   else{
    bossResolve(u,m,v)
    m.turn=(m.turn||0)+1
    
    if(u.shield){u.shield--;let reflect=Math.round(S.sk[16]*a[0]*.6);m.hp-=reflect;fx.d+=reflect}
+   if(u.braced&&v){
+    u.braced=false;u.guardCD=6;fx.parry=true
+    let riposte=Math.round(a[0]*1.5)
+    m.hp-=riposte;fx.d+=riposte
+   }
    S.hp-=v
   }
   fx.v=v;fx.action=action
   if(S.hp<=0){
-   if(S.sk[19]&&!u.revived){u.revived=true;heal(.4);toast('不屈 · 绝境重生')}
+   if(S.sk[19]&&!u.revived){u.revived=true;S.hp=Math.ceil(a[3]*.4);toast('不屈 · 绝境重生')}
    else return home(true,'战败')
   }
  }
  cue(skill?'cut':fx.action==='蓄力重击'?'heavy':'hit')
  u.log=(crit?'暴击！':'造成 ')+fx.d+' 伤害'
- if(m.hp<=0){delete u.foes[u.target];u.target=null;loot(m.t);fx.kill=true;fx.victim=m}
+ if(m.hp<=0){u.braced=false;delete u.foes[u.target];u.target=null;loot(m.t);fx.kill=true;fx.victim=m}
 }
 function cast(slot){
  let u=S.run,i=S.bar[Number(slot)]
  if(!u||page||!S.sk[i]||u[cdKey(i)])return
  skillEffects(i)
 }
-function heal(f){let h=stats()[3];S.hp=Math.min(h,S.hp+Math.ceil(h*f))}
+function fatigue(m){
+ return m?.t===3?Math.min(80,Math.max(0,Math.floor(((m.turn||0)-9)/3)*20)):0
+}
+function heal(f){
+ let h=stats()[3],u=S.run
+ S.hp=Math.min(h,S.hp+Math.ceil(h*f*(100-fatigue(u?.foes[u.target]))/100))
+}
 function drink(){
  if(!S.run||page)return
  if(S.run.foes[S.run.target]?.web)return toast('蛛网禁药 · 用烈焰斩解开')
@@ -1732,11 +1773,11 @@ function home(loss,reason='强制回城'){
  S.run=null;travelLeg=null;held=0;queuedWalk=null;path=[];fx=null;clearTimeout(timer);$('msg').innerHTML='';draw();show('report')
 }
 if(typeof requestAnimationFrame==='function')requestAnimationFrame(travelFrame)
-const BEAT=620
+
 let cooldownClock=0
 function tickCooldowns(u,tenths){
  let changed=false
- for(let key of [...actives.map(cdKey),'potCD'])if(u[key]>0){
+ for(let key of [...actives.map(cdKey),'potCD','guardCD'])if(u[key]>0){
   let prev=u[key]
   u[key]=Math.max(0,Math.round(prev*10)-tenths)/10
   if(Math.ceil(prev)!==Math.ceil(u[key]))changed=true
@@ -1745,7 +1786,10 @@ function tickCooldowns(u,tenths){
 }
 setInterval(()=>{
  let u=S.run,now=Date.now()
- if(!u||page||document.hidden){cooldownClock=now;return}
+ if(!u||page||document.hidden){
+  if(u?.target!=null&&cooldownClock)u.next+=Math.max(0,now-cooldownClock)
+  cooldownClock=now;return
+ }
  let refresh=false
  if(!cooldownClock)cooldownClock=now
  let ticks=Math.floor((now-cooldownClock)/100)
@@ -1753,8 +1797,12 @@ setInterval(()=>{
   cooldownClock+=ticks*100
   refresh=tickCooldowns(u,ticks)
  }
- if(u.target!==null&&now>=u.next){u.next=now+BEAT;strike(1);draw()}
- else if(refresh)hud()
+ if(u.target!==null&&now>=u.next){u.next=now+beat(u.foes[u.target]);strike(1);draw()}
+ else if(refresh){
+  hud()
+  let b=$('guardKey')
+  if(b&&u.target!==null){b.textContent=guardLabel(u);b.disabled=!!(u.braced||u.guardCD)}
+ }
 },30)
 onkeydown=ev=>{
  let u=S.run,k=ev.key.toLowerCase()
@@ -1762,6 +1810,7 @@ onkeydown=ev=>{
  if(page||!u)return
  if(['q','e','f'].includes(k))return cast(['q','e','f'].indexOf(k))
  if(k==='r')return drink()
+ if(k===' '&&!ev.target?.matches?.("button:focus-visible")){ev.preventDefault?.();if(!ev.repeat)brace();return}
  let d={w:-W,s:W,a:-1,d:1,arrowup:-W,arrowdown:W,arrowleft:-1,arrowright:1}[k]
  if(d){ev.preventDefault?.();if(!ev.repeat){held=d;path=[];queuedWalk=null}}
 }
