@@ -263,11 +263,17 @@ article .batch{position:sticky;bottom:0}
 .sheet:has(.itemLines){gap:7px}
 .sheet:has(.itemLines) footer{position:sticky;bottom:0;background:#242b46}
 
-#fieldNote:empty{display:none}
-#fieldNote:not(:empty)+#encounter .legend{display:none}
-#fieldNote,.legend{height:24px;line-height:24px;flex:none}
-#fieldNote{background:rgba(15,20,46,.30);color:#ffe29b;font-size:12px;text-align:center;white-space:nowrap;overflow-x:auto;scrollbar-width:none;text-shadow:0 1px 2px #000}
+#zone{flex:none;min-width:0;overflow:hidden}
+#zoneInfo>.row,#fieldNote,.legend{height:23px;line-height:23px;white-space:nowrap}
+#fieldNote{display:none;overflow-x:auto;scrollbar-width:none;font-size:13px;text-align:center;color:#ffde92;background:rgba(15,20,46,.30)}
+#zone:has(#fieldNote:not(:empty)) #zoneInfo>.row:last-child{display:none}
+#fieldNote:not(:empty){display:block}
+#game:has(.board) #msg{display:none}
 #encounter{display:contents}
+
+.relicOrbit{transform-origin:0 0;animation:relicSpin 4s linear infinite}
+@keyframes relicSpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.relicOrbit{animation:none}}
 </style>
 <main id="game"><div id="scene"></div><div id="hud"></div><div id="modal"></div><div id="msg" role="status"></div></main><script>
 const rep=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join(''),g=(x,y,s,a,extra='')=>`<g transform="translate(${x} ${y}) scale(${s})" ${extra}>${a}</g>`,p=(d,c,w=0)=>`<path d="${d}" fill="${c}" stroke="#392839" stroke-width="${w}"/>`,e=(x,y,r,h,c,w=0)=>`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${h}" fill="${c}" stroke="#392839" stroke-width="${w}"/>`,r=(x,y,w,h,c,b=0,t=4)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${t}" fill="${c}" stroke="#392839" stroke-width="${b}"/>`,rot=(a,z)=>`<g transform="rotate(${a})">${z}</g>`,svg=(a,v="0 0 1200 750",w=1200,h=750)=>`<svg width="${w}" height="${h}" viewBox="${v}" stroke-linejoin="round" stroke-linecap="round">${a}</svg>`,wood='#86442e',gold='#ffc645',ice='#c0ebff',ink='#36243b'
@@ -329,6 +335,8 @@ function hero(){
  let [sword,chest,ring,helm,boots,neck]=active.map((o,k)=>o||aux[k])
  let steel=tint(sword,ice),coat=tint(chest,'#4677b3'),hat=tint(helm,'#83502c'),boot=tint(boots,wood),edge=bySet(helm?.set)?.[5]||'#425074'
  let z=''
+ let relic=kit.find(o=>o?.set)
+ if(relic)z+=g(0,-20,1.8,orbit(relic.set))
  for(let j of [0,6])for(let [id,n] of groupSets(kit,j))if(n>=2)z+=aura(id,n,j)
  z+=motion('cape',p('M-24 -8 Q-45 4 -48 33 L-16 26 23 33 18 -4Z',tint(aux[1],'#c53743'),4)+p('M-24 -3 -37 22 -24 17Z','#fff5'))
  z+=pair(r(3,15,16,19,boot,3,5)+(boots?r(2,19,19,7,gold,2)+r(3,30,20,5,ink,2):''))
@@ -348,6 +356,9 @@ function hero(){
  if(aux[2])z+=e(-27,6,5,5,tint(aux[2],ice),2)
  let size=sword?1+Math.min(.23,sword.level/220+sword.q*.035):.9
  let blade=g(0,0,size,p('M-7 -12 -7 -50 0 -66 7 -50 7 -12Z',steel,3)+p('M0 -59 0 -15 -5 -15 -5 -47Z','#fff9')+(sword?.set?p('M-6 -16 -14 -42 0 -31 14 -42 6 -16Z',bySet(sword.set)?.[5]||'#9762da',2):'')+p('M-15 -19 0 -15 15 -19 11 -9 -11 -9Z',gold,3)+r(-3,-10,6,20,wood,2)+jewel(0,-13,.48,steel))
+ if(helm?.set)z+=g(0,-54,.95,setCrest(helm.set))
+ if(chest?.set)z+=g(0,10,.68,setCrest(chest.set))
+ if(sword?.set)blade+=g(0,-18,.82,setCrest(sword.set))
  return z+g(25,8,1,`<g class="blade">${rot(33,blade)}</g>`+e(0,0,7,7,wood,2))
 }
 
@@ -421,6 +432,53 @@ function abilityFX(i){
  return ''
 }
 
+
+
+function setPalette(id){
+ let c=bySet(id)
+ return [c?chapters.indexOf(c):10,c?.[4]||'#ffeb87',c?.[5]||'#8e61d8',c?.[3]||'#29194a']
+}
+function setCrest(id){
+ let [n,a,b,d]=setPalette(id)
+ let shape=[
+ 'M0 9 -5 3 -9 1 -10 -7 -6 -3 -4 -10 0 -2 5 -10 6 -3 10 -6 8 2 4 4Z',
+ 'M-9 0 -5 -5 -3 -1 0 -11 4 -2 8 -6 9 1 0 10Z',
+ 'M0 10 Q-12 6 -7 -5 L-4 1 1 -12 4 -2 8 -5 Q11 7 0 10Z',
+ 'M6 -9 A10 10 0 1 0 9 6 Q-6 7 6 -9Z',
+ 'M-10 -6 -5 -3 -5 0 -2 2 0 -11 3 2 6 0 6 -3 10 -6 8 3 2 6 0 11 -2 6 -8 3Z',
+ 'M0 -11 3 -5 10 -7 6 0 10 6 3 5 0 11 -3 5 -10 6 -6 0 -10 -7 -3 -5Z',
+ 'M-3 -10 3 -10 4 -7 10 -6 10 -2 7 0 10 4 6 9 2 7 -2 10 -7 7 -6 3 -10 1 -9 -5 -4 -6Z',
+ 'M1 -11 9 -11 3 -2 9 -2 -6 12 -2 2 -9 2Z',
+ 'M0 -6 8 -10 5 -3 11 2 5 2 8 10 0 5 -8 10 -5 2 -11 2 -5 -3 -8 -10Z',
+ 'M-12 0 Q0 -15 12 0 Q0 15 -12 0Z',
+ 'M0 -12 3 -4 11 -4 5 2 7 10 0 6 -7 10 -5 2 -11 -4 -3 -4Z'
+ ][n]
+ return p(shape,a,1.4)+(n===9||n===6?e(0,0,4,5,d)+e(1,-1,1.5,3,a):jewel(0,1,.32,b))
+}
+function orbit(id){
+ let [,a,b]=setPalette(id)
+ return `<g fill="none" stroke="${a}"><circle r="26" opacity=".18" stroke-width="5"/><circle r="26" stroke-width="1" opacity=".8"/><g class="relicOrbit"><circle r="26" stroke-width="2.6" stroke-dasharray="31 50.68"/>${rep(2,i=>rot(180*i,e(26,0,6,6,b+'88')+p('M26 -7 28 -2 32 0 28 2 26 7 24 2 20 0 24 -2Z','#fff')))}</g></g>`
+}
+function setItemArt(k,id,size){
+ let [n,a,b,d]=setPalette(id)
+ let plume=pair(p(['M7 -4 Q12 -16 23 -19 L20 -10 24 -12 16 1Z','M6 -3 12 -21 15 -13 23 -18 19 -3 12 2Z','M6 -4 24 -17 22 -6 16 -3 23 0 12 4Z'][n%3],a,2)+p('M11 -3 19 -12 15 -4Z',b))
+ let body
+ if(k===0){
+  let blade=['M-5 7 -9 -8 -2 -23 1 -14 7 -20 6 0 3 7Z','M-4 6 -10 -6 0 -25 10 -6 4 6Z','M-5 7 -9 -16 0 -23 9 -16 5 7 0 2Z','M-4 7 Q-13 -14 7 -24 Q0 -10 6 -5 L4 7Z','M-4 7 -13 -12 -7 -8 -5 -3 0 -24 5 -3 7 -8 13 -12 4 7Z'][n%5]
+  body=rot(38,r(-3,5,6,17,d,2)+e(0,21,4,3,a,2)+p(blade,a,2.3)+p('M0 6 -4 -4 0 -15 3 -4Z',b)+g(0,7,.68,plume)+g(0,7,.68,setCrest(id)))
+ }else if(k===1){
+  body=p('M-19 -10 -8 -16 0 -9 8 -16 19 -10 14 4 16 14 0 22 -16 14 -14 4Z',b,2.5)+g(0,-1,1,plume)+pair(p('M0 16 14 6 11 13 0 20Z',a,1.4))+g(0,2,.94,setCrest(id))
+ }else if(k===2){
+  body=e(0,5,15,16,a,2)+e(0,6,9,10,d,2)+g(0,-5,.85,plume)+g(0,-10,.95,setCrest(id))
+ }else if(k===3){
+  body=p('M-18 14 Q-22 -17 0 -19 Q22 -17 18 14 L10 20 9 4 0 12 -9 4 -10 20Z',b,2.5)+p('M-16 0 0 5 16 0 10 9 0 14 -10 9Z',d,2)+g(0,-2,1,plume)+g(0,-7,.85,setCrest(id))
+ }else if(k===4){
+  body=p('M-14 -17 7 -19 4 4 Q24 6 20 16 L9 20 -17 17 -13 1Z',b,2.5)+p('M-17 12 7 15 21 11 20 17 9 20 -17 17Z',a,2)+p('M-8 4 -22 -3 -17 -5 -22 -15 -5 -9Z',a,2)+g(-3,-7,.8,setCrest(id))
+ }else{
+  body=`<path d="M-16 -16 Q-23 5 0 9 Q23 5 16 -16" stroke="${a}" fill="none" stroke-width="4" stroke-dasharray="2 4"/>`+g(0,7,.91,plume)+jewel(0,9,1,b)+g(0,8,.79,setCrest(id))
+ }
+ return svg(e(0,0,25,25,d)+orbit(id)+body,'-32 -32 64 64',size,size)
+}
 </script><script>
 function stretch(z,v,c){return svg(z,v).replace('<svg ',`<svg class="${c}" preserveAspectRatio="none" `)}
 function town(){
@@ -515,7 +573,7 @@ if(n==='forge')h=tabs(['装备合成','宝石镶嵌','宝石合成'])+(tab===2?g
 if(n==='shop')h=tabs(['商品','药水','出售'])+(tab===1?doseShop()+go('loadout','装配药水 ›'):tab===2?'<p>勾选要出售的装备，可跨页选择。确认出售后自动返还全部宝石。</p>'+inventory('bag'):'<div class="offers">'+btn(doseIcon(shopTier(),54)+'药水商柜<small>'+(shopTier()+1)+' 级 · 剩 '+S.supply+' 瓶</small>','switchTab(1)')+btn(icon('bag',54)+'装备箱<small>白 70% · 绿 20%<br>蓝 10%</small><strong>'+boxPrice+' 金币</strong>','buy(3)')+'</div>')
 if(n==='skills')h=(S.refunded?'<p>旧天赋超出新规则，已按当前等级和首领进度返还可用点数。</p>':'')+skillTree()
 if(n==='codex')h=compendium()
-if(n==='gate')h=go('codex','✦　首领与专属套装图鉴　›','gold')+`<center>${svg(portal(),'-130 -240 260 275',122,128)}<h3>选择起始楼层</h3><p>最深探索 · ${Math.max(S.best,S.record||0)} 层</p></center><p>击败守关者后走向右上角传送门。每 5 层有首领与三选一宝藏，击败每 10 层的大首领可永久解锁新起点。<br>进入每个第 10 层即激活回城。挑战大首领后未能通关，回镇可累积首领研习，最多 4 层。</p><div class="offers">${rep(2+S.best/10,i=>btn(`${realm(i*10+1)[0]} · ${i*10+1} 层<small style="color:inherit">${i*10>S.best?'未解锁':'进入挑战 ›'}`,`enter(${10*i+1})`,'gold',i*10>S.best))}</div><div class="well"><strong>出发前请留意</strong><p>前十层回城符基础掉率 4%，第十层必定激活。战败保留本次获得的金币，强制回城会放弃本次金币。两者都会失去其他新战利品，保留出发时的物品和未用的自带药水。</p></div>`
+if(n==='gate')h=go('codex','✦　首领与专属套装图鉴　›','gold')+`<center>${svg(portal(),'-130 -240 260 275',122,128)}<h3>选择起始楼层</h3><p>最深探索 · ${Math.max(S.best,S.record||0)} 层</p></center><p>击败守关者后走向右上角传送门。每 5 层有首领与三选一宝藏。小首领有 25% 概率掉落星辉套装，大首领有 40% 概率掉落主题套装，均为蓝色及以上。击败每 10 层的大首领可永久解锁新起点。<br>进入每个第 10 层即激活回城。挑战大首领后未能通关，回镇可累积首领研习，最多 4 层。</p><div class="offers">${rep(2+S.best/10,i=>btn(`${realm(i*10+1)[0]} · ${i*10+1} 层<small style="color:inherit">${i*10>S.best?'未解锁':'进入挑战 ›'}`,`enter(${10*i+1})`,'gold',i*10>S.best))}</div><div class="well"><strong>出发前请留意</strong><p>前十层回城符基础掉率 4%，第十层必定激活。战败保留本次获得的金币，强制回城会放弃本次金币。两者都会失去其他新战利品，保留出发时的物品和未用的自带药水。</p></div>`
 if(n==='back')h=`<div class="well"><h3>${u.scroll?'使用回城符？':'确定强制回城？'}</h3><p>${u.scroll?'保留全部战利品，回城符将消耗。':`将放弃本次战利品，包括新穿上的装备。出发时的装备、金币、宝石和未使用的自带药水会保留。`}</p></div>${btn(u.scroll?'安全回城':'放弃战利品回城',`home(${!u.scroll})`,u.scroll?'gold':'red')}${go('','继续闯关')}`
 if(n==='prize')h=prizeView()
 if(n==='report')h=reportView()
@@ -528,6 +586,7 @@ $('modal').innerHTML=`<div class="page"><header>${n==='prize'?'<span>✦</span>'
 let filterKind=-1
 const bagSize=30
 function itemArt(k,set=false,size=42){
+if(set)return setItemArt(k,set,size)
 let c=bySet(set)?.[4]||(set?'#ad92ff':'#78c8f1'),trim=bySet(set)?.[5]||(set?'#ffd069':'#ef9751')
 let z=[
 rot(40,r(-4,3,8,22,wood,3)+p('M-7 5 -7 -16 0 -28 7 -16 7 5Z',ice,3)+p('M0 -24 5 -15 5 4 0 4Z',c)+p('M-16 0 -9 4 9 4 16 0 15 9 0 12 -15 9Z',trim,3)+e(0,7,4,4,c,2)),
@@ -592,7 +651,7 @@ desc.push('造成 120% + 每级 45% 攻击伤害，随后 3 次普攻每级增�
 function limit(i){return i<9?3:[13,14,19,20,25,26].includes(i)?1:2}
 function prizeView(){
 let u=S.run
-return `<center>${svg(feature('vault'),'-40 -40 80 80',76,76)}<h3>第 ${u.floor} 层 · 首领已击败</h3><p>${u.log}</p></center><strong>${u.floor%10===0?setId(u.floor)+'专属套装':'额外奖励'} · 三选一</strong>`+u.prizes.map((o,i)=>`<button class="reward" ${peekAttr('prizes',i)} onclick="claimPrize(${i})">${itemArt(o.k,o.set,48)}<span><b style="color:${colors[o.q]}">Lv.${o.level} ${quality[o.q]} · ${itemName(o)} · ${gradeNames[affinity(o)]} · ${o.sockets.length} 孔</b><br>${o.a.map((v,k)=>v?`<small style="color:${k<4?'#ffcb80':'#8de8ff'}">${label(v,k)} </small>`:'').join('')}</span> ›</button>`).join('')+'<p>点选即领取。装备进入背包，仍需回城符安全带回。</p>'
+return `<center>${svg(feature('vault'),'-40 -40 80 80',76,76)}<h3>第 ${u.floor} 层 · 首领已击败</h3><p>${u.log}</p></center><strong>${u.prizes.some(o=>o.set)?setTitle(u.prizes.find(o=>o.set).set)+'套装现身':'首领奖励'} · 三选一</strong>`+u.prizes.map((o,i)=>`<button class="reward" ${peekAttr('prizes',i)} onclick="claimPrize(${i})">${itemArt(o.k,o.set,48)}<span><b style="color:${colors[o.q]}">Lv.${o.level} ${quality[o.q]} · ${itemName(o)} · ${gradeNames[affinity(o)]} · ${o.sockets.length} 孔</b><br>${o.a.map((v,k)=>v?`<small style="color:${k<4?'#ffcb80':'#8de8ff'}">${label(v,k)} </small>`:'').join('')}</span> ›</button>`).join('')+'<p>点选即领取。装备进入背包，仍需回城符安全带回。</p>'
 }
 function claimPrize(i){
 let u=S.run
@@ -611,7 +670,7 @@ function peekAttr(src,i){
 }
 
 
-const doses=[32,42,52,62,72],dosePrice=[45,84,156,270,420]
+const doses=[32,42,52,62,72],dosePrice=doses.map(()=>200)
 const potionColors=['#ff6376','#ffa249','#64e593','#5ed5ff','#da93ff']
 function potionCount(){return S.stock.reduce((a,b)=>a+b,0)}
 function potionGain(i){return Math.min(100,Math.round((doses[i]+S.sk[17]*12)*(100+stats()[9])/10)/10)}
@@ -712,7 +771,8 @@ function affixRow([j,v,percent,min,max,applied]){
  let unit=percent||![0,1,3].includes(j)?'%':''
  return '<div style="color:'+(j<4?'#ffce85':'#88e2ff')+'"><span>'+text+'</span>'+(min?'<small>('+min+'–'+max+unit+')</small>':'')+'</div>'
 }
-function roll(q=0,k=rand(6),set=rand(4)==0,level=0,mode=null){
+function roll(q=0,k=rand(6),set=false,level=0,mode=null){
+ if(q<2)set=false
  // One base stat, then individual bonus rolls. Duplicate bonus rolls stack.
  let side=mode||1+rand(2),pure=mode!==null?mode>0:rand(100)<[52,40,30,24,18][q]
  let base=foundations(k,q,level).map((v,i)=>((i<4)===(side===1))?v:0)
@@ -857,7 +917,7 @@ function ringBell(){
   if(S.bell%10===0||S.bell>=95)toast('风铃轻响 · '+S.bell+' / 100')
   return
  }
- let o=roll(4,rand(6),rand(4)===0,0),dest=S.bag.length<S.bagCap?'bag':S.box.length<S.cap?'box':'pending'
+ let o=roll(4,rand(6),false,0),dest=S.bag.length<S.bagCap?'bag':S.box.length<S.cap?'box':'pending'
  S[dest].push(o);hud()
  toast(itemArt(o.k,o.set,36)+' 风铃赠礼 · Lv.0 '+quality[4]+itemName(o)+'<br>'+({bag:'已放入背包',box:'已放入仓库',pending:'已暂存，请前往仓库领取'})[dest])
 }
@@ -1004,11 +1064,11 @@ function advice(u,m){
  return `<div class="tactic"><b>${m.burn?'灼烧 ×'+m.burn:m.web?'禁药 ×'+m.web:m.hp<m.max/2?'狂暴':'首领'}　</b>${msg}</div>`
 }
 function ownedSet(id){
- return [...new Set([...S.bag,...S.gear,...S.box].filter(o=>o?.set===id).map(o=>o.k))]
+ return [...new Set([...S.bag,...S.gear,...S.box,...S.pending||[],...S.run?.pending||[]].filter(o=>o?.set===id).map(o=>o.k))]
 }
 function compendium(){
  let current=chapters[tab],f=tab*10+10,owned=ownedSet(current[7])
- return `<div class="row">${btn('‹','switchTab((tab+9)%10)')}<center><h3>${current[0]}</h3>第 ${f-9} — ${f} 层</center>${btn('›','switchTab((tab+1)%10)')}</div><div class="codexPic" style="--accent:${current[4]}">${stretch(arenaArt(current)+g(210,118,1.4,bossArt(tab)),'0 0 420 214','arena')}</div><h2>${current[6]}　<small>${S.best>=f?'已征服':'未征服'}</small></h2><div class="well"><h3>${current[8]}</h3><p>${current[9]}</p></div><div class="well"><p>${setInfo(current[7])}</p><center>${rep(6,k=>`<span style="opacity:${owned.includes(k)?1:.35}">${itemArt(k,current[7],37)}</span>`)}</center><p>当前持有 ${owned.length} / 6　·　有缺件时保底出现一件</p></div><p>首领每第三回合发动绝技，半血后常规攻击增强。胜利后从三件专属装备中任选一件。第 101 层起进入轮回，每位首领交替使用两种绝技。</p>${go('gate','返回传送门')}`
+ return `<div class="row">${btn('‹','switchTab((tab+9)%10)')}<center><h3>${current[0]}</h3>第 ${f-9} — ${f} 层</center>${btn('›','switchTab((tab+1)%10)')}</div><div class="codexPic" style="--accent:${current[4]}">${stretch(arenaArt(current)+g(210,118,1.4,bossArt(tab)),'0 0 420 214','arena')}</div><h2>${current[6]}　<small>${S.best>=f?'已征服':'未征服'}</small></h2><div class="well"><h3>${current[8]}</h3><p>${current[9]}</p></div><div class="well"><p>${setInfo(current[7])}</p><center>${rep(6,k=>`<span style="opacity:${owned.includes(k)?1:.35}">${itemArt(k,current[7],37)}</span>`)}</center><p>当前持有 ${owned.length} / 6　·　掉落套装时优先补缺</p></div><p>首领每第三回合发动绝技，半血后常规攻击增强。胜利后三选一，有 40% 概率出现一件主题套装。第 101 层起进入轮回，每位首领交替使用两种绝技。</p>${go('gate','返回传送门')}`
 }
 
 function pair(z){return z+`<g transform="scale(-1 1)">${z}</g>`}
@@ -1224,6 +1284,7 @@ function foundations(k,q,level){
 
 function upgradeLegacyItem(o){
  if(!o)return
+ if(o.set&&o.q<2)o.q=2
  if(!o.sockets)o.sockets=[o.gem??null]
  delete o.gem
  if(o.base)return
@@ -1240,14 +1301,14 @@ function chapterPower(f){return [1,1.08,1.22,1.5,4.5][mastery(f)]}
 
 const $=id=>document.getElementById(id),rand=n=>Math.floor(Math.random()*n),pick=a=>a[rand(a.length)],slots=['武器','衣服','戒指','头盔','鞋子','项链'],colors=['#fff','#8df686','#63caff','#e49aff','#ffbf52'],quality=['白','绿','蓝','紫','橙'],attrs=['攻击力','防御力','暴击率','生命','装备幸运','药水幸运','回城幸运','经验加成','技能冷却缩减','药水回复加成'],skills=['烈焰斩','灼魂','战神','冰晶盾','回春','坚壁','寻宝','采药','归途'],desc=['造成 250% 攻击伤害，每级再加 50%','每级攻击 +4','每级暴击 +8%','抵挡 1 + 等级 次攻击','开盾时每级回复 8% 生命','每级防御 +2','每级装备幸运 +6%','每级药水幸运 +8%','每级回城幸运 +8%']
 initTalents()
-let S=JSON.parse(localStorage.getItem('bellTower1'))||{bag:[roll(0,0,false,0,1),roll(0,0,false,0,1),roll(0,0,false,0,1),roll(0,1,false,0,1),roll(0,2,true,0,1)],gear:Array(12).fill(null),box:[],cap:30,gold:250,pot:0,gems:[1,1],lv:1,xp:0,sp:2,sk:[],best:0,hp:150,run:null},page='',timer,tab=0
+let S=JSON.parse(localStorage.getItem('bellTower1'))||{bag:[roll(0,0,false,0,1),roll(0,0,false,0,1),roll(0,0,false,0,1),roll(0,1,false,0,1),roll(0,2,false,0,1)],gear:Array(12).fill(null),box:[],cap:30,gold:250,pot:0,gems:[1,1],lv:1,xp:0,sp:2,sk:[],best:0,hp:150,run:null},page='',timer,tab=0
 if(S.gear.length===6){
  let old=S.gear
  S.gear=Array(12).fill(null)
  old.forEach((o,i)=>{if(o)S.gear[(i<3?0:6)+o.k]=o})
 }
 S.study??={}
-for(let o of [...S.bag,...S.box||[],...S.gear,...S.run?.prizes||[]])upgradeLegacyItem(o)
+for(let o of [...S.bag,...S.box||[],...S.gear,...S.pending||[],...S.run?.pending||[],...S.run?.before?.bag||[],...S.run?.before?.gear||[],...S.run?.prizes||[]])upgradeLegacyItem(o)
 initKit()
 S.box??=[];S.cap=Math.max(30,S.cap||0,S.box.length);S.bagCap=Math.max(30,S.bagCap||0,S.bag.length);S.supply??=3;S.pending??=[]
 const save=()=>localStorage.setItem('bellTower1',JSON.stringify(S)),itemName=o=>setTitle(o.set)+slots[o.k],gemName=['红晶','蓝晶']
@@ -1296,8 +1357,9 @@ return A
 }
 function toast(t,loot=false){
  clearTimeout(timer)
- let note=S.run&&!page&&$('fieldNote')
+ let note=S.run&&$('fieldNote')
  $('msg').innerHTML=''
+ if(S.run&&!note)return
  if(note){
   note.textContent=t
   note.scrollLeft=0
@@ -1430,7 +1492,7 @@ else{
   delete u.events[i]
   if(event==='vault'){u.keys--;loot(-2)}
   if(event==='well'){heal(.45);toast('生命之泉 · 恢复 45% 生命')}
-  if(event==='trap'){let loss=Math.ceil(stats()[3]*.09*(1-S.sk[22]*.5));S.hp=Math.max(1,S.hp-loss);toast(loss?'尖刺陷阱 −'+loss:'陷阱已拆除');path=[]}
+  if(event==='trap'){let loss=Math.min(S.hp-1,Math.ceil(stats()[3]*.09*(1-S.sk[22]*.5)));S.hp=Math.max(1,S.hp-loss);toast(S.sk[22]>=2?'陷阱已拆除':'尖刺陷阱 · 生命 −'+loss);path=[]}
   if(event==='altar'){path=[];show('altar')}
  }
 }
@@ -1453,6 +1515,18 @@ function collectGear(o){
 function scrollOdds(floor,luck){
  return (floor<=10 ? .04 : .0015)*(1+Math.min(100,Math.max(0,luck))/100)
 }
+const setOdds={2:25,3:40}
+function bossRewards(t,f,chance=rand(100)){
+ let id=chance<setOdds[t]?(t===3?setId(f):true):false
+ let kinds=[0,1,2,3,4,5],owned=id?ownedSet(id):[]
+ let missing=kinds.filter(k=>!owned.includes(k))
+ return Array.from({length:3},(_,i)=>{
+  let set=i===0&&id,k=pick(set&&missing.length?missing:kinds)
+  kinds.splice(kinds.indexOf(k),1)
+  let q=(t===3?3:set?2:1)+(rand(100)<18?1:0)
+  return roll(q,k,set,levelAt(f))
+ })
+}
 function loot(t){
 let drops=[[icon('coin',30),'coin']]
 let u=S.run,a=stats()
@@ -1460,7 +1534,7 @@ let money=Math.round((8+rand(12)+u.floor+Math.max(t,0)*10)*(1+S.sk[23]*.2)),L=[m
 if(t===1){u.keys++;drops.push(['🔑','key']);L.push('秘钥')}
 if(Math.random()<lootOdds(t,a[4])){
  let q=Math.min(4,(t===-2?1:0)+(t<0?S.sk[25]:0)+(rand(100)<28?1:0)+(rand(100)<6?1:0))
- let o=roll(q,rand(6),rand(4)===0,levelAt(u.floor));collectGear(o);drops.push([itemArt(o.k,o.set,36),"bag"]);L.push("Lv."+o.level+" "+quality[o.q]+itemName(o))
+ let o=roll(q,rand(6),false,levelAt(u.floor));collectGear(o);drops.push([itemArt(o.k,o.set,36),"bag"]);L.push("Lv."+o.level+" "+quality[o.q]+itemName(o))
 }
 if(rand(100)<12*(1+a[5]/100)){let count=rand(100)<25*S.sk[24]?2:1;let tier=Math.min(4,Math.floor((u.floor-1)/20)+(rand(100)<12?1:0));addPotion(tier,count);drops.push([doseIcon(tier), "pot"]);L.push((tier+1)+'级药水×'+count)}
 if(rand(100)<(t?32:9)){let j=rand(2)+2*rand(1+Math.min(2,Math.floor(u.floor/10)));S.gems[j]++;drops.push([gemArt(j,32),"gem"]);L.push(crystal(j).name)}
@@ -1471,9 +1545,7 @@ if(t===3&&u.floor>S.best){S.best=u.floor;S.sp=budget()-spent();L.push('解锁第
 if(u.pending?.length)L.push('背包满 · '+u.pending.length+' 件待安全带回')
 u.log=L.join(' · ');cue('loot');flyDrops(drops,t<0?u.pos:fx?.id??u.pos)
 if(t>=2){
- let kinds=[0,1,2,3,4,5],missing=kinds.filter(k=>!ownedSet(setId(u.floor)).includes(k))
- if(t===3&&missing.length){let chosen=pick(missing);kinds.splice(kinds.indexOf(chosen),1);kinds.unshift(chosen)}
- u.prizes=Array.from({length:3},(_,i)=>roll(Math.min(4,(t===3?3:1)+(rand(100)<18?1:0)),kinds.splice(t===3&&!i&&missing.length?0:rand(kinds.length),1)[0],t===3?setId(u.floor):i===0||rand(3)===0,levelAt(u.floor)))
+ u.prizes=bossRewards(t,u.floor)
  show('prize')
 }else toast(u.log,true)
 }
@@ -1504,7 +1576,6 @@ function draw(){
    else if(b)tile+=fieldMonster(b,i)
    else if(obj||u.chests.includes(i))tile+=g(0,0,.84,feature(obj))
    if(path.includes(i))tile+=e(0,0,7,7,'#ffdc75')
-   if(fx?.kill&&i===fx.id)tile+=`<g class="burst">${rep(9,k=>rot(k*40,p('M-5 16 0 49 5 16Z',gold)))}</g><text y="0" text-anchor="middle" class="float" fill="#ffef92" font-size="36">−${fx.d}</text>`
   }
   let id='spot'+i,content=tile+r(-40,-40,80,80,'transparent')
   if(!rebuild){
@@ -1516,13 +1587,13 @@ function draw(){
  })
  if(rebuild){
   mountedFloor=u
-  $('scene').innerHTML='<div class="expedition" id="zone"></div>'+stretch(z+'<g id="field">'+cells+'</g><g id="walker" pointer-events="none"></g>','0 0 720 1200','board')+'<div id="fieldNote" role="status"></div><div id="encounter"></div>'
+  $('scene').innerHTML='<div class="expedition" id="zone"><div id="zoneInfo"></div><div id="fieldNote" role="status"></div></div>'+stretch(z+'<g id="field">'+cells+'</g><g id="walker" pointer-events="none"></g>','0 0 720 1200','board')+'<div id="encounter"></div>'
  }
  let walker=$('walker')
  let art=e(0,25,32,12,'#ffdf8e')+e(0,27,30,10,'#17162a99')+g(0,13,.64,hero())+(u.shield?e(0,0,37,37,'#88dfff42'):'')
  if(walker.art!==art){walker.innerHTML=art;walker.art=art}
  if(!travelLeg||travelLeg.run!==u)positionHero(u.pos,u.pos,0)
- $('zone').innerHTML=`<div class="row"><strong>${area}</strong><span>装备 Lv.${levelAt(u.floor)}　钥匙 ${u.keys}　${u.scroll?'✓ 回城符':'无回城符'}</span></div><div class="row"><span>${locked(u)?'击败金冠守关者':'右上出口已开启'}</span><span>${u.floor%10?'余敌 '+Object.keys(u.foes).length:'首领研习 '+mastery(u.floor)+'/4'}</span></div>`
+ $('zoneInfo').innerHTML=`<div class="row"><strong>${area}</strong><span>装备 Lv.${levelAt(u.floor)}　钥匙 ${u.keys}　${u.scroll?'✓ 回城符':'无回城符'}</span></div><div class="row"><span>${locked(u)?'击败金冠守关者':'右上出口已开启'}</span><span>${u.floor%10?'余敌 '+Object.keys(u.foes).length:'首领研习 '+mastery(u.floor)+'/4'}</span></div>`
  $('encounter').innerHTML=(m?duel(u,m,light):`<div class="legend">${['altar','well','trap','vault'].map((t,i)=>svg(feature(t),'-40 -40 80 80',22,22)+['祭坛','泉水','陷阱','秘库'][i]).join(' ')}</div>`)
  if(fx?.victim&&!page)$('encounter').innerHTML+=duel(u,fx.victim,light)
  fx=null;hud()
