@@ -281,6 +281,17 @@ article .batch{position:sticky;bottom:0}
 @media(max-width:355px){.duel section>.row{font-size:11px}.duel .guardKey{min-width:76px;padding:4px}}
 
 .wornGems .noHole{position:absolute;bottom:0;font-size:10px;background:#101528dc;border-radius:5px;padding:0 4px}.wornGems .vacant small{font-size:11px;color:#939eb4}
+
+.swap{border:1px solid #7485ae;background:#171e34;border-radius:12px;padding:9px;font-size:13px}
+.swap small{display:block;font-size:11px}
+.deltaTable{font-variant-numeric:tabular-nums;margin:6px 0}
+.deltaTable>div{display:grid;grid-template-columns:1.55fr 1fr 1fr 1fr;text-align:right;padding:5px 2px;border-top:1px solid #64749e4d;align-items:center}
+.deltaTable>div>:first-child{text-align:left}
+.deltaTable>div:first-child{font-size:11px;color:#adbfdf}
+.deltaTable>div>b:nth-child(3){color:#fff1bc}
+.inspect{max-height:68dvh;overflow:hidden}
+.sheet:has(.swap){grid-template-columns:minmax(0,1fr)}
+.sheet:has(.swap) .tabs{position:sticky;top:0;z-index:1;background:#303c5b}
 </style>
 <main id="game"><div id="scene"></div><div id="hud"></div><div id="modal"></div><div id="msg" role="status"></div></main><script>
 const rep=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join(''),g=(x,y,s,a,extra='')=>`<g transform="translate(${x} ${y}) scale(${s})" ${extra}>${a}</g>`,p=(d,c,w=0)=>`<path d="${d}" fill="${c}" stroke="#392839" stroke-width="${w}"/>`,e=(x,y,r,h,c,w=0)=>`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${h}" fill="${c}" stroke="#392839" stroke-width="${w}"/>`,r=(x,y,w,h,c,b=0,t=4)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${t}" fill="${c}" stroke="#392839" stroke-width="${b}"/>`,rot=(a,z)=>`<g transform="rotate(${a})">${z}</g>`,svg=(a,v="0 0 1200 750",w=1200,h=750)=>`<svg width="${w}" height="${h}" viewBox="${v}" stroke-linejoin="round" stroke-linecap="round">${a}</svg>`,wood='#86442e',gold='#ffc645',ice='#c0ebff',ink='#36243b'
@@ -503,7 +514,7 @@ let a=stats(),u=S.run
 if(!u)S.hp=a[3]
 S.hp=Math.min(S.hp,a[3])
 let navItem=(key,t,n,c)=>go(n,icon(key)+t,c)
-let html=`<div class="top">${u?go('back',u.scroll?'回城':'强制回城',u.scroll?'gold returnBtn':'red returnBtn'):''}<div class="panel row grow">${u?'':go('settings',svg(hero(),'-65 -95 130 139',39,47),'avatar')}<div class="grow">${u?'第 '+u.floor+' 层':'小勇者'}　Lv.${S.lv}${meter(S.hp,a[3])}<div class="xp">${meter(S.xp,100,'background:#5ddafa')}</div></div></div><div class="panel">${icon('coin',21)} ${S.gold}<br>${icon('gem',21)} ${gemCount()}</div>${go('help',icon('help',30))}</div><nav>${u?combatKeys(u):navItem('bag','背包','gear')+navItem('shield','装备','equip')+navItem('map','出 发','gate','gold')+navItem('book','技能'+(S.sp?`<sup>${S.sp}</sup>`:''),'skills')+navItem('gem','属性','stats')}</nav>`
+let html=`<div class="top">${u?btn(u.scroll?'回城':'强制回城',"show('back')",u.scroll?'gold returnBtn':'red returnBtn',u.target!==null&&!!u.escapeCD):''}<div class="panel row grow">${u?'':go('settings',svg(hero(),'-65 -95 130 139',39,47),'avatar')}<div class="grow">${u?'第 '+u.floor+' 层':'小勇者'}　Lv.${S.lv}${meter(S.hp,a[3])}<div class="xp">${meter(S.xp,xpCost(),'background:#5ddafa')}</div></div></div><div class="panel">${icon('coin',21)} ${S.gold}<br>${icon('gem',21)} ${gemCount()}</div>${go('help',icon('help',30))}</div><nav>${u?combatKeys(u):navItem('bag','背包','gear')+navItem('shield','装备','equip')+navItem('map','出 发','gate','gold')+navItem('book','技能'+(S.sp?`<sup>${S.sp}</sup>`:''),'skills')+navItem('gem','属性','stats')}</nav>`
 let root=$('hud')
 if(u&&root.floorRef===u&&root.querySelector){
  let temp=document.createElement('template')
@@ -524,7 +535,7 @@ if(u&&root.floorRef===u&&root.querySelector){
 save()
 }
 function openShop(i){show(['box','forge','shop'][i])}
-const titles={settings:'设置',loadout:'战斗配置',codex:'魔塔图鉴',prize:'首领宝藏',report:'冒险结算',altar:'旅途祭坛',gear:'冒险背包',equip:'角色穿戴',stats:'角色属性',box:'仓库',shop:'商店',forge:'铁匠铺',skills:'技能树',help:'冒险指南',gate:'恶魔塔',back:'返回小镇'}
+const titles={cache:'秘藏宝箱',settings:'设置',loadout:'战斗配置',codex:'魔塔图鉴',prize:'首领宝藏',report:'冒险结算',altar:'旅途祭坛',gear:'冒险背包',equip:'角色穿戴',stats:'角色属性',box:'仓库',shop:'商店',forge:'铁匠铺',skills:'技能树',help:'冒险指南',gate:'恶魔塔',back:'返回小镇'}
 let sheet='',cursor=0,branch=0
 const funds=()=>`${icon('coin',23)} ${S.gold}`,resources=()=>`<div class="well resources"><span>${icon('pot',26)}药水 ${potionCount()}</span><span>${icon('gem',24).replace('<svg ','<svg style="filter:hue-rotate(150deg)" ')}红晶 ${gemCount(0)}</span><span>${icon('gem',24)}蓝晶 ${gemCount(1)}</span></div>`
 function tabs(names){return `<div class="tabs">${names.map((t,i)=>btn(t,`switchTab(${i})`,tab===i?'active':'')).join('')}</div>`}
@@ -537,7 +548,7 @@ function inventory(src){
  if(page!=='box')return bagPanel()
  return storagePanel(src)
 }
-function selectItem(src,i,peek=false){
+function selectItem(src,i,peek=false,side=null){
 let o=src==='prizes'?S.run.prizes[i]:S[src][i],act=''
 if(page==='forge'&&tab===1)act=btn('完成','closeSheet()','gold')
 else if(src==='gear')act=btn('卸下装备',`takeOff(${i})`,'gold')
@@ -545,21 +556,16 @@ else if(page==='box')act=src==='box'?btn('取至背包',`withdraw(${i})`,'gold')
 else if(combining()||selling())act=btn(selectedItems.has(o)?'取消勾选':'勾选装备',`toggleItem(${i})`,'gold',!canSelect(o))
 else if(page==='forge')act=btn('完成','closeSheet()')
 else act=btn('穿到攻击栏',`wear(${i},0)`,'gold')+btn('穿到辅助栏',`wear(${i},6)`)
-let comparison=''
-if(page==='prize'||page==='gear'||page==='equip'||page==='box'||page==='shop'||page==='forge'){
-comparison=rep(2,j=>{
-let gear=S.gear.slice(),before=stats()
-gear[j*6+o.k]=src==='gear'?null:o
-let after=stats(gear),old=S.gear[j*6+o.k]
-let diffs=after.map((v,k)=>{let d=v-before[k];return d?'<span class="'+(d>0?'up':'down')+'">'+attrs[k]+' '+before[k]+([0,1,3].includes(k)?'':'%')+' → '+v+([0,1,3].includes(k)?'':'%')+'</span>':''}).filter(Boolean)
-return src==='gear'&&j!==Math.floor(i/6)?'':'<div class="compare"><strong>'+(src==='gear'?'卸下':j?'辅助栏':'攻击栏')+'</strong> · '+(old?'Lv.'+old.level+' '+quality[old.q]+itemName(old):'空槽')+'<div>'+ (diffs.join('<br>')||'属性不变')+'</div></div>'
-})
-}
+let worn=src==='gear',equipping=src==='bag'&&['gear','equip'].includes(page)
+side=worn?Math.floor(i/6):side??(affinity(o)===2?1:0)
+let comparison=itemComparison(o,side,worn,peek)
+if(!peek&&!worn)comparison='<div class="tabs">'+['攻击栏','辅助栏'].map((label,j)=>btn(label,`selectItem('${src}',${i},false,${j})`,side===j?'active':'')).join('')+'</div>'+comparison
+if(equipping)act=btn(side?'穿到辅助栏':'穿到攻击栏',`wear(${i},${side*6})`,'gold')
 let renderStats=a=>a.map((v,j)=>v?`<div style="color:${j<4?'#ffce85':'#88e2ff'}">${label(v,j)}</div>`:'').join('')
 let title=`<span style="color:${colors[o.q]}">${itemArt(o.k,o.set,32)} Lv.${o.level} · ${quality[o.q]} · ${itemName(o)}</span>`
 let details='<div class="itemBase">'+renderStats(o.base)+'</div><div class="itemLines"><small>附加词条</small>'+(o.lines?o.lines.map(affixRow).join(''):renderStats(o.affix))+'</div>'
 if(peek){$('peek').innerHTML='<div class="inspect">'+title+details+'<small>'+socketInfo(o)+'</small>'+comparison+'</div>';return}
-popup(title,`${details}<p>橙字仅攻击栏生效，蓝字仅辅助栏生效。<br>${socketInfo(o)}${o.set?'<br>'+setInfo(o.set):''}</p>${page==='forge'&&tab===1?socketRows(o,i,src):''}<div>${comparison}</div><footer>${act}</footer>`)
+popup(title,`${comparison}${details}<p>${socketInfo(o)}${o.set?'<br>'+setInfo(o.set):''}</p>${page==='forge'&&tab===1?socketRows(o,i,src):''}<footer>${act}</footer>`)
 }
 function popup(t,h){
 if($('peek'))$('peek').innerHTML='';sheet=t;$('overlay').innerHTML=`<div class="shade" onclick="if(event.target===this)closeSheet()"><div class="sheet"><div class="row"><h3>${t}</h3>${btn('×','closeSheet()')}</div>${h}</div></div>`
@@ -567,27 +573,31 @@ if($('peek'))$('peek').innerHTML='';sheet=t;$('overlay').innerHTML=`<div class="
 function closeSheet(){sheet='';$('overlay').innerHTML=''}
 
 function show(n=''){
+if(n==='back'&&S.run?.target!=null&&S.run.escapeCD)return
 if(S.run?.prizes)n='prize'
 if(n!==page){selectedItems.clear();tab=cursor=0;filterKind=purity=-1}
 page=n;sheet='';hud()
 if(!n){$('modal').innerHTML='';return}
 let h='',u=S.run,A=stats()
 if(n==='loadout')h=loadout()
-if(n==='gear')h=resources()+`<footer>${go('equip','穿戴与换装')}${go('loadout','战斗配置')}</footer>`+bagPanel()+'<p>战 · 纯战斗　辅 · 纯辅助　无标记为混合。方向按基础和词条判定。</p>'
+if(n==='gear')h=resources()+`<footer>${go('equip','穿戴与换装')}${go('loadout','战斗配置')}</footer>`+bagPanel()+'<p>战 · 全战斗词条　辅 · 全辅助词条　无标记为混合。标记只统计附加词条。</p>'
 if(n==='equip')h=wardrobe(A)
-if(n==='stats')h=`<div class="well row">${svg(hero(),'-50 -85 100 125',75,99)}<div class="grow">小勇者　Lv.${S.lv}<p>生命值</p>${meter(S.hp,A[3])}<p>经验值</p>${meter(S.xp,100,'background:#39afd6')}</div></div>`+rep(2,j=>`<h3>${j?'辅助属性':'战斗属性'}</h3><div class="well stats">${A.slice(j*4,j?A.length:4).map((v,k)=>`<div>${label(v,j*4+k)}</div>`).join('')}</div>`)+resources()+`<p>装备、药水和回城幸运上限分别为 120%、80%、100%。技能冷却最多缩短 50%，药水回复量最多增加 100%。装备基础属性的百分比加成仅作用于本件。</p><footer>${go('equip','穿戴')}${go('skills','技能树')}</footer>`
+if(n==='stats')h=`<div class="well row">${svg(hero(),'-50 -85 100 125',75,99)}<div class="grow">小勇者　Lv.${S.lv}<p>生命值</p>${meter(S.hp,A[3])}<p>经验值</p>${meter(S.xp,xpCost(),'background:#39afd6')}</div></div>`+rep(2,j=>`<h3>${j?'辅助属性':'战斗属性'}</h3><div class="well stats">${A.slice(j*4,j?A.length:4).map((v,k)=>`<div>${label(v,j*4+k)}</div>`).join('')}</div>`)+resources()+`<p>装备、药水和回城幸运上限分别为 120%、80%、100%。技能冷却最多缩短 50%，药水回复量最多增加 100%。装备基础属性的百分比加成仅作用于本件。</p><footer>${go('equip','穿戴')}${go('skills','技能树')}</footer>`
 if(n==='box')h=tabs(['仓库 · 取出','背包 · 存入'])+(S.pending.length?btn('领取暂存装备 ×'+S.pending.length,'claimPending()','gold'):'')+inventory(tab?'bag':'box')+`<p>已用 ${S.box.length} / ${S.cap} 格。放在仓库中的装备不会因战败或强制回城丢失。</p>`
 if(n==='forge')h=tabs(['装备合成','宝石镶嵌','宝石合成'])+(tab===2?gemBench():(tab?resources()+socketGear():'<p>同等级、同颜色的三件装备可跨部位升色。套装只能与套装合成。选中第三件立即合成，成品放到背包首格，保留首件部位和系列。</p>')+inventory('bag'))
-if(n==='shop')h=tabs(['商品','药水','出售'])+(tab===1?doseShop()+go('loadout','装配药水 ›'):tab===2?'<p>勾选要出售的装备，可跨页选择。确认出售后自动返还全部宝石。</p>'+inventory('bag'):'<div class="offers">'+btn(doseIcon(shopTier(),54)+'药水商柜<small>'+(shopTier()+1)+' 级 · 剩 '+S.supply+' 瓶</small>','switchTab(1)')+btn(icon('bag',54)+'装备箱<small>白 70% · 绿 20%<br>蓝 10%</small><strong>'+boxPrice+' 金币</strong>','buy(3)')+'</div>')
+if(n==='shop')h=tabs(['商品','药水','出售'])+(tab===1?doseShop()+go('loadout','装配药水 ›'):tab===2?'<p>勾选要出售的装备，可跨页选择。确认出售后自动返还全部宝石。</p>'+inventory('bag'):'<div class="offers">'+btn(doseIcon(shopTier(),54)+'药水商柜<small>'+(shopTier()+1)+' 级 · '+dosePrice[shopTier()]+' 金<br>剩 '+S.supply+' 瓶</small>','switchTab(1)')+btn(icon('bag',54)+'Lv.'+shopLevel()+' 装备箱<small>白 70% · 绿 20%<br>蓝 10%</small><strong>'+boxPrice()+' 金币</strong>','buy(3)')+'</div><p>每通关 5 层，装备箱提升 5 级，涨价 100 金币。每通关 10 层，药水提升一级，涨价 100 金币，最高 5 级。</p>')
 if(n==='skills')h=(S.refunded?'<p>旧天赋超出新规则，已按当前等级和首领进度返还可用点数。</p>':'')+skillTree()
 if(n==='codex')h=compendium()
-if(n==='gate')h=go('codex','✦　首领与专属套装图鉴　›','gold')+`<center>${svg(portal(),'-130 -240 260 275',122,128)}<h3>选择起始楼层</h3><p>最深探索 · ${Math.max(S.best,S.record||0)} 层</p></center><p>击败守关者后走向右上角传送门。每 5 层有首领与三选一宝藏。大首领战从第 12 次出手起，每 3 次出手使治疗效果降低 20%，最多降低 80%。小首领有 25% 概率掉落星辉套装，大首领有 40% 概率掉落主题套装，均为蓝色及以上。击败第 5、10、15 层等首领后，永久解锁下一层起点。<br>进入每个第 10 层即激活回城。挑战大首领后未能通关，回镇可累积首领研习，最多 4 层。</p><div class="offers">${rep(2+S.best/5,i=>btn(`${realm(i*5+1)[0]} · ${i*5+1} 层<small style="color:inherit">${i*5>S.best?'击败第 '+(i*5)+' 层首领解锁':'进入挑战 ›'}`,`enter(${5*i+1})`,'gold',i*5>S.best))}</div><div class="well"><strong>出发前请留意</strong><p>前十层回城符基础掉率 4%，第十层必定激活。战败保留本次获得的金币，强制回城会放弃本次金币。两者都会失去其他新战利品，保留出发时的物品和未用的自带药水。</p></div>`
-if(n==='back')h=`<div class="well"><h3>${u.scroll?'使用回城符？':'确定强制回城？'}</h3><p>${u.scroll?'保留全部战利品，回城符将消耗。':`将放弃本次战利品，包括新穿上的装备。出发时的装备、金币、宝石和未使用的自带药水会保留。`}</p></div>${btn(u.scroll?'安全回城':'放弃战利品回城',`home(${!u.scroll})`,u.scroll?'gold':'red')}${go('','继续闯关')}`
+if(n==='cache')h=cacheView(u)
+if(n==='gate')h=tabs(['楼层探索','首领再战'])+(tab===1?rematchView():gateView())
+
+if(n==='back'&&u.rematch)h='<p>结束本次再战并返回小镇？</p>'+btn('撤离挑战','retreatFromPanel()','red')+go('','继续战斗')
+else if(n==='back')h=`<div class="well"><h3>${u.scroll?'使用回城符？':'确定强制回城？'}</h3><p>${u.scroll?'保留全部战利品，回城符将消耗。':`将放弃本次战利品，包括新穿上的装备。通用钥匙和出发时的装备、金币、宝石、剩余自带药水保留。`}</p></div>${btn(u.scroll?'安全回城':'放弃战利品回城',`home(${!u.scroll})`,u.scroll?'gold':'red')}${go('','继续闯关')}`
 if(n==='prize')h=prizeView()
 if(n==='report')h=reportView()
 if(n==='altar')h='<h3>选择一种祝福</h3><p>每 5 层随机出现一次。祝福可叠加，持续至回城。关闭即放弃。</p>'+['锋芒 · 攻击 +'+boonPower(u.floor)+'%','磐石 · 防御 +'+boonPower(u.floor)+'%','丰收 · 装备幸运 +'+2*boonPower(u.floor)+'%'].map((t,j)=>btn(t,'chooseBoon('+j+')','gold')).join('')
 if(n==='settings')h='<div class="well"><h3>小勇者 · Lv.'+S.lv+'</h3><p>最高通关 '+S.best+' 层</p></div>'+btn(S.mute?'开启音效':'关闭音效',"S.mute=!S.mute;unlockAudio();show('settings')")+go('help','冒险指南')+btn('重置角色','confirmReset()','red')
-if(n==='help')h=(S.report&&!u?go('report','上次冒险记录'):'')+btn(S.mute?'开启音效':'关闭音效',"S.mute=!S.mute;unlockAudio();show('help')")+go('skills','技能树')+[['出发准备','在铁匠铺合成三件旅人武器，在背包直接穿戴。先学习技能，再到战斗配置中装配。攻击栏只激活橙字，辅助栏只激活蓝字。'],['探索与交战','点格子移动，点怪物靠近并自动攻击。第一次接战自动先手，1.6 秒后敌人还击。点格挡或按空格，使下一次实际受伤减少 80%，并反击 150% 攻击力，触发后冷却 6 秒。按撤离脱战。用底栏放技能和喝药。打开面板暂停战斗。从装备页的「配置」更换三个主动技能和一瓶药水。'],['秘库与装备','装备等级按楼层向下取 5 的倍数，等级影响基础属性，品质增加随机词条。精英掉钥匙，本层使用。尖刺损失 9% 生命，泉水回复 45%，每 5 层随机出现一座紫晶祭坛，祝福每 10 层增强。'],['闯关与回城','击败守关者后进入右上角光圈。宝箱和敌人都可能掉落回城符，进入第 10、20、30 层等整十楼层必定激活回城。前十层回城符基础掉率 4%，第十层必定激活。战败保留本次获得的金币，强制回城会放弃本次金币。两者都会失去其他新战利品，保留出发时的物品和未用的自带药水。'],['操作与存档','桌面可用 WASD 移动，Q / E / F 释放技能，R 喝药。进度自动保存在当前浏览器。']].map(([t,d])=>`<div class="well"><h3>${t}</h3><p>${d}</p></div>`).join('')+go('stats','角色属性')
+if(n==='help')h=(S.report&&!u?go('report','上次冒险记录'):'')+btn(S.mute?'开启音效':'关闭音效',"S.mute=!S.mute;unlockAudio();show('help')")+go('skills','技能树')+[['出发准备','在铁匠铺合成三件旅人武器，在背包直接穿戴。先学习技能，再到战斗配置中装配。攻击栏只激活橙字，辅助栏只激活蓝字。'],['探索与交战','点格子移动，点怪物靠近并自动攻击。第一次接战自动先手，1.6 秒后敌人还击。点格挡或按空格，使下一次实际受伤减少 80%，并反击 150% 攻击力，触发后冷却 6 秒。接战 5 秒后可撤离。用底栏放技能和喝药。打开面板暂停战斗。从装备页的「配置」更换三个主动技能和一瓶药水。'],['秘库与装备','头盔和衣服主属性为防御，辅助属性只出现在附加词条中。装备等级按楼层向下取 5 的倍数，等级影响基础属性，品质增加随机词条。第 11 层起，小兵与精英拥有护甲，抵消 17% 和 22% 的技能直伤。精英有 65% 概率掉落通用钥匙，可跨楼层使用并带回小镇。银箱消耗 1 把，王冠秘箱消耗 2 把。尖刺损失 9% 生命，泉水回复 45%，每 5 层随机出现一座紫晶祭坛，祝福每 10 层增强。'],['闯关与回城','击败守关者后进入右上角光圈。宝箱和敌人都可能掉落回城符，进入第 10、20、30 层等整十楼层必定激活回城。前十层回城符基础掉率 4%，第十层必定激活。战败保留本次获得的金币，强制回城会放弃本次金币。通用钥匙始终保留。两者都会失去其他新战利品，保留出发时的物品和未用的自带药水。'],['操作与存档','桌面可用 WASD 移动，Q / E / F 释放技能，R 喝药。进度自动保存在当前浏览器。']].map(([t,d])=>`<div class="well"><h3>${t}</h3><p>${d}</p></div>`).join('')+go('stats','角色属性')
 $('modal').innerHTML=`<div class="page"><header>${n==='prize'?'<span>✦</span>':btn('‹','show()')}<h2>${titles[n]}</h2><span>${funds()}</span></header><article class="${n}">${h}</article><div id="peek"></div><div id="overlay"></div></div>`
 }
 
@@ -659,17 +669,17 @@ desc.push('造成 120% + 每级 45% 攻击伤害，随后 3 次普攻每级增�
 function limit(i){return i<9?3:[13,14,19,20,25,26].includes(i)?1:2}
 function prizeView(){
 let u=S.run
-return `<center>${svg(feature('vault'),'-40 -40 80 80',76,76)}<h3>第 ${u.floor} 层 · 首领已击败</h3><p>${u.log}</p></center><strong>${u.prizes.some(o=>o.set)?setTitle(u.prizes.find(o=>o.set).set)+'套装现身':'首领奖励'} · 三选一</strong>`+u.prizes.map((o,i)=>`<button class="reward" ${peekAttr('prizes',i)} onclick="claimPrize(${i})">${itemArt(o.k,o.set,48)}<span><b style="color:${colors[o.q]}">Lv.${o.level} ${quality[o.q]} · ${itemName(o)} · ${gradeNames[affinity(o)]} · ${o.sockets.length} 孔</b><br>${o.a.map((v,k)=>v?`<small style="color:${k<4?'#ffcb80':'#8de8ff'}">${label(v,k)} </small>`:'').join('')}</span> ›</button>`).join('')+'<p>点选即领取。装备进入背包，仍需回城符安全带回。</p>'
+return `<center>${svg(feature('vault'),'-40 -40 80 80',76,76)}<h3>第 ${u.floor} 层 · 首领已击败</h3><p>${u.log}</p></center><strong>${u.prizes.some(o=>o.set)?setTitle(u.prizes.find(o=>o.set).set)+'套装现身':'首领奖励'} · 三选一</strong>`+u.prizes.map((o,i)=>`<button class="reward" ${peekAttr('prizes',i)} onclick="claimPrize(${i})">${itemArt(o.k,o.set,48)}<span><b style="color:${colors[o.q]}">Lv.${o.level} ${quality[o.q]} · ${itemName(o)} · ${gradeNames[affinity(o)]} · ${o.sockets.length} 孔</b><br>${o.a.map((v,k)=>v?`<small style="color:${k<4?'#ffcb80':'#8de8ff'}">${label(v,k)} </small>`:'').join('')}</span> ›</button>`).join('')+`<p>${u.rematch?'再战奖励选定后自动安全回镇。':'点选即领取。装备进入背包，仍需回城符安全带回。'}</p>`
 }
 function claimPrize(i){
 let u=S.run
 if(!u?.prizes?.[i])return
 let o=u.prizes[i]
-collectGear(o);delete u.prizes;show();draw();flyDrops([[itemArt(o.k,o.set,38),'bag']],u.pos);toast((S.bag.includes(o)?'获得 ':'待安全带回 ')+quality[o.q]+itemName(o),true)
+collectGear(o);delete u.prizes;if(u.rematch)return home(false);show();draw();flyDrops([[itemArt(o.k,o.set,38),'bag']],u.pos);toast((S.bag.includes(o)?'获得 ':'待安全带回 ')+quality[o.q]+itemName(o),true)
 }
 function reportView(){
 let q=S.report
-return `<center>${svg(hero(),'-55 -90 110 130',115,144)}<h2>${q.reason}</h2><p>第 ${q.from} 层 → 第 ${q.last} 层　·　Lv.${q.level} → Lv.${q.endLevel}</p></center><div class="well"><h3>本次探索</h3>${q.attempt?`<p>第 ${q.attempt} 层 · 首领研习 ${mastery(q.attempt)}/4　再战时增伤并减免伤害</p>`:''}${['击败敌人','开启宝箱','拾取金币','收集装备'].map((t,j)=>`<div class="row" style="padding:10px">${t}<strong>${[q.kills,q.chests,q.gold,q.items][j]}</strong></div>`).join('')}</div><p>${q.loss?(q.reason==='战败'?'战败保留本次获得的 '+q.gold+' 金币，其他新战利品已遗失。':'强制回城已放弃本次战利品。')+'出发前的物品及未用药水已保留。':'战利品已安全带回。可前往铁匠铺合成同等级同色装备。'}</p>${go('equip','查看装备')}${go('gate','再次出发','gold')}${go('','返回小镇')}`
+return `<center>${svg(hero(),'-55 -90 110 130',115,144)}<h2>${q.reason}</h2><p>第 ${q.from} 层 → 第 ${q.last} 层　·　Lv.${q.level} → Lv.${q.endLevel}</p></center><div class="well"><h3>本次探索</h3>${q.attempt?`<p>第 ${q.attempt} 层 · 首领研习 ${mastery(q.attempt)}/4　再战时增伤并减免伤害</p>`:''}${['击败敌人','开启宝箱','拾取金币','收集装备'].map((t,j)=>`<div class="row" style="padding:10px">${t}<strong>${[q.kills,q.chests,q.gold,q.items][j]}</strong></div>`).join('')}</div><p>${q.loss?(q.reason==='战败'?'战败保留本次获得的 '+q.gold+' 金币，其他新战利品已遗失。':q.reason==='撤离挑战'?'已退出首领再战。':'强制回城已放弃本次战利品。')+'出发前的物品及未用药水已保留。':'战利品已安全带回。可前往铁匠铺合成同等级同色装备。'}</p>${go('equip','查看装备')}${go('gate','再次出发','gold')}${go('','返回小镇')}`
 }
 
 
@@ -678,7 +688,7 @@ function peekAttr(src,i){
 }
 
 
-const doses=[32,42,52,62,72],dosePrice=doses.map(()=>200)
+const doses=[32,42,52,62,72],dosePrice=[200,300,400,500,600]
 const potionColors=['#ff6376','#ffa249','#64e593','#5ed5ff','#da93ff']
 function potionCount(){return S.stock.reduce((a,b)=>a+b,0)}
 function potionGain(i){return Math.min(100,Math.round((doses[i]+S.sk[17]*12)*(100+stats()[9])/10)/10)}
@@ -686,7 +696,7 @@ function addPotion(i,n=1){
  S.stock[i]+=n
  if(!S.stock[S.vial])S.vial=i
 }
-function shopTier(){return Math.min(4,Math.floor(S.lv/10))}
+function shopTier(){return Math.min(4,Math.floor(shopLevel()/10))}
 function buyDose(i){
  if(page!=='shop'||i!==shopTier()||!S.supply)return
  if(!pay(dosePrice[i]))return
@@ -763,9 +773,9 @@ function skillEffects(id){
  draw()
 }
 
-const gradeNames=['混合','纯战斗','纯辅助']
+const gradeNames=['混合词条','战斗词条','辅助词条']
 function affinity(o){
- let attack=o.a.slice(0,4).some(Boolean),support=o.a.slice(4).some(Boolean)
+ let attack=o.affix.slice(0,4).some(Boolean),support=o.affix.slice(4).some(Boolean)
  return attack&&support?0:attack?1:2
 }
 function affixRange(j,q,level,percent){
@@ -783,12 +793,12 @@ function roll(q=0,k=rand(6),set=false,level=0,mode=null){
  if(q<2)set=false
  // One base stat, then individual bonus rolls. Duplicate bonus rolls stack.
  let side=mode||1+rand(2),pure=mode!==null?mode>0:rand(100)<[52,40,30,24,18][q]
- let base=foundations(k,q,level).map((v,i)=>((i<4)===(side===1))?v:0)
+ let base=foundations(k,q,level)
  let affix=Array(attrs.length).fill(0),lines=[],pool=[]
  for(let i=0;i<=q;i++){
   if(!pool.length)pool=attrs.map((_,j)=>j).filter(j=>!base[j]&&(!pure||((j<4)===(side===1))))
-  let options=!pure&&i===0?pool.filter(j=>(j<4)!==(side===1)):pool
-  let percent=(pure||i>0)&&!lines.some(x=>x[2])&&rand(100)<22
+  let options=!pure&&i<2?pool.filter(j=>(j<4)===(i===0?side===1:side!==1)):pool
+  let percent=options.some(j=>j<4)&&!lines.some(x=>x[2])&&rand(100)<22
   let j=percent?base.findIndex(Boolean):pick(options)
   let [min,max]=affixRange(j,q,level,percent),v=min+rand(max-min+1)
   let applied=percent?Math.max(1,Math.round(base[j]*v/100)):v
@@ -861,7 +871,7 @@ function socketInfo(o){
  return o.sockets.length?`宝石孔 ${o.sockets.filter(n=>n!==null).length}/${o.sockets.length}　`+o.sockets.map(n=>n===null?'空孔':crystal(n).name+' '+crystal(n).effect).join(' · '):'无宝石孔'
 }
 function socketGear(){
- return '<p>选择已穿戴或背包装备，点击空孔镶嵌。拆卸无损。</p>'+rep(2,j=>{
+ return '<p>红晶提高攻击力，仅攻击栏生效。蓝晶提高装备掉落幸运，仅辅助栏生效。拆卸无损。</p>'+rep(2,j=>{
   let row=[0,3,1,4,5,2].map(k=>{
    let i=j*6+k,o=S.gear[i]
    if(!o)return '<div class="cell vacant"><small>'+slots[k]+'</small></div>'
@@ -923,7 +933,7 @@ function gemBench(){
  }).join('')+'</div>'
 }
 function pickGem(i,k,src='bag'){
- popup('镶嵌 · 第 '+(k+1)+' 孔',S.gems.map((count,id)=>count?btn(gemArt(id)+crystal(id).name+' ×'+count+'<br><small>'+crystal(id).effect+'</small>',`socket(${i},${id},${k},'${src}')`):'').join('')+btn('返回装备',`selectItem('${src}',${i})`))
+ popup('镶嵌 · 第 '+(k+1)+' 孔',(src==='gear'&&!gemCount(i<6?0:1)?'<p>没有可用的'+(i<6?'红晶':'蓝晶')+'</p>':'')+S.gems.map((count,id)=>count&&(src!=='gear'||id%2===(i<6?0:1))?btn(gemArt(id)+crystal(id).name+' ×'+count+'<br><small>'+crystal(id).effect+'</small>',`socket(${i},${id},${k},'${src}')`):'').join('')+btn('返回装备',`selectItem('${src}',${i})`))
 }
 
 
@@ -949,7 +959,7 @@ function confirmReset(){
 }
 function resetHero(){
  if(page!=='settings'||S.run||sheet!=='重新开始？')return
- localStorage.removeItem('bellTower1');location.reload()
+ localStorage.removeItem('bellTower2');location.reload()
 }
 function capacity(src){return src==='bag'?S.bagCap:S.cap}
 function spacePages(src){return Math.max(4,Math.ceil((capacity(src)+1)/bagSize))}
@@ -988,6 +998,40 @@ function transferItems(){
  if(!items.length||items.length+S[dest].length>capacity(dest))return
  S[dest].push(...items);S[src]=S[src].filter(o=>!selectedItems.has(o))
  selectedItems.clear();refreshSelection();toast((tab?'已存入 ':'已取出 ')+items.length+' 件')
+}
+
+function gateView(){return '<div class="row"><strong>通用钥匙 × '+S.keys+'</strong><small>跨层保留</small></div>'+go('codex','✦　首领与专属套装图鉴　›','gold')+`<center>${svg(portal(),'-130 -240 260 275',122,128)}<h3>选择起始楼层</h3><p>最深探索 · ${Math.max(S.best,S.record||0)} 层</p></center><p>击败守关者后走向右上角传送门。每 5 层有首领与三选一宝藏。大首领战从第 12 次出手起，每 3 次出手使治疗效果降低 20%，最多降低 80%。小首领有 25% 概率掉落星辉套装，大首领有 40% 概率掉落主题套装，均为蓝色及以上。击败第 5、10、15 层等首领后，永久解锁下一层起点。<br>进入每个第 10 层即激活回城。挑战大首领后未能通关，回镇可累积首领研习，最多 4 层。</p><div class="offers">${rep(2+S.best/5,i=>btn(`${realm(i*5+1)[0]} · ${i*5+1} 层<small style="color:inherit">${i*5>S.best?'击败第 '+(i*5)+' 层首领解锁':'进入挑战 ›'}`,`enter(${5*i+1})`,'gold',i*5>S.best))}</div><div class="well"><strong>出发前请留意</strong><p>前十层回城符基础掉率 4%，第十层必定激活。战败保留本次获得的金币，强制回城会放弃本次金币。两者都会失去其他新战利品，保留出发时的物品和未用的自带药水。</p></div>`}
+
+function itemComparison(o,j,worn,peek){
+ let gear=S.gear.slice(),index=j*6+o.k,old=gear[index],before=stats()
+ gear[index]=worn?null:o
+ let after=stats(gear),unit=k=>[0,1,3].includes(k)?'':'%'
+ let rows=attrs.map((name,k)=>{
+  let delta=after[k]-before[k]
+  if(!delta)return ''
+  return `<div><span>${name}</span><span>${before[k]}${unit(k)}</span><b>${after[k]}${unit(k)}</b><b class="${delta>0?'up':'down'}">${delta>0?'+':''}${delta}${unit(k)}</b></div>`
+ }).join('')
+ let head=worn?'卸下后':'换上后'
+ let sets=groupSets(gear,j*6),changes=''
+ for(let id of new Set([old?.set,o.set]))if(id){
+  let was=S.gear.slice(j*6,j*6+6).filter(x=>x?.set===id).length,now=sets.find(x=>x[0]===id)?.[1]||0
+  if(was!==now)changes+=`<small>${setTitle(id)}套装 ${was} → ${now} 件${Math.floor(was/2)!==Math.floor(now/2)?now>was?' · 激活加成':' · 失去加成':''}</small>`
+ }
+ let current=old?`<span style="color:${colors[old.q]}">Lv.${old.level} ${quality[old.q]} · ${itemName(old)} · ${old.sockets.length} 孔</span>`:'空槽'
+ let mismatch=o.sockets.some(id=>id!==null&&id%2!==j)
+ return `<section class="swap"><div>${j?'辅助栏':'攻击栏'} · 当前 ${current}</div><div class="deltaTable"><div><span>角色属性</span><span>当前</span><span>${head}</span><span>变化</span></div>${rows||'<small>该栏属性不变</small>'}</div>${changes}${mismatch&&!worn?'<small>有宝石在此栏不生效</small>':''}${peek?'':'<small>已计入宝石、套装与上限 · '+(j?'仅蓝字生效':'仅橙字生效')+'</small>'}</section>`
+}
+function retreatFromPanel(){show();retreat()}
+function rematchView(){
+ if(!S.best)return '<div class="well">击败第 5 层首领后解锁再战。</div>'
+ return '<p>直接进入战斗，胜利后选一件奖励，自动安全回城。接战 5 秒后可撤离。</p>'+rep(S.best/5,i=>{
+  let f=S.best-5*i,c=realm(f)
+  return btn(`第 ${f} 层 · ${f%10?c[0].slice(0,2)+'骑士长':c[6]}　挑战 ›`,`challengeBoss(${f})`,f%10?'':'gold')
+ })
+}
+function cacheView(u){
+ let n=u.cache.cost
+ return `<center>${svg(feature(n===2?'vault':'silver'),'-48 -48 96 96',125,125)}<h2>${n===2?'王冠秘箱':'月银宝箱'}</h2><p>${n===2?'必得二级以上宝石，装备蓝色起。':'装备绿色起，65% 概率额外获得宝石。'}<br>当前装备掉率 ${Math.round(lootOdds(n===2?-3:-2,stats()[4])*100)}%</p><strong>通用钥匙 × ${S.keys}</strong></center>`+btn('使用 '+n+' 把钥匙开启','openCache()','gold',S.keys<n)+go('','暂不开启')
 }
 </script><script>
 const chapters=[
@@ -1292,11 +1336,10 @@ function signatureFX(action){
 
 </script><script>const selectedItems=new Set()
 const levelAt=f=>Math.floor(f/5)*5
-const mainStat=[0,1,2,3,1,0],aidStat=[4,5,6,7,6,4]
+const mainStat=[0,1,2,1,3,0]
 function foundations(k,q,level){
  let base=Array(attrs.length).fill(0),tier=level/5
- base[mainStat[k]]=Math.round([5,3,5,27,2,4][k]*(1+q*.36)+[4,2,.45,21,1.5,3][k]*tier)
- base[aidStat[k]]=4+q*2+tier
+ base[mainStat[k]]=Math.round([6,4,4,3,30,3][k]*(1+q*.36)+[3.1,1.9,.45,1.6,20,1.8][k]*tier)
  return base
 }
 
@@ -1307,11 +1350,11 @@ function upgradeLegacyItem(o){
  delete o.gem
  if(o.base)return
  o.level=0
- o.base=o.a.map((v,j)=>j===mainStat[o.k]||j===aidStat[o.k]?v:0)
+ o.base=o.a.map((v,j)=>j===mainStat[o.k]?v:0)
  o.affix=o.a.map((v,j)=>v-o.base[j])
 }
 function lootOdds(t,luck){
- return Math.min(.85,[.024,.085,0,0,.065,.23][t<0?3-t:t]*(1+Math.max(0,Math.min(luck,120))/100))
+ return Math.min(.85,[.024,.085,0,0,.065,.32,.65][t<0?3-t:t]*(1+Math.max(0,Math.min(luck,120))/100))
 }
 function mastery(f){return Math.min(4,S.study[f]||0)}
 function chapterPower(f){return [1,1.08,1.22,1.45,3.6][mastery(f)]}
@@ -1319,20 +1362,20 @@ function chapterPower(f){return [1,1.08,1.22,1.45,3.6][mastery(f)]}
 
 const $=id=>document.getElementById(id),rand=n=>Math.floor(Math.random()*n),pick=a=>a[rand(a.length)],slots=['武器','衣服','戒指','头盔','鞋子','项链'],colors=['#fff','#8df686','#63caff','#e49aff','#ffbf52'],quality=['白','绿','蓝','紫','橙'],attrs=['攻击力','防御力','暴击率','生命','装备幸运','药水幸运','回城幸运','经验加成','技能冷却缩减','药水回复加成'],skills=['烈焰斩','灼魂','战神','冰晶盾','回春','坚壁','寻宝','采药','归途'],desc=['造成 250% 攻击伤害，每级再加 50%','每级攻击 +4','每级暴击 +8%','抵挡 1 + 等级 次攻击','开盾时每级回复 8% 生命','每级防御 +2','每级装备幸运 +6%','每级药水幸运 +8%','每级回城幸运 +8%']
 initTalents()
-let S=JSON.parse(localStorage.getItem('bellTower1'))||{bag:[roll(0,0,false,0,1),roll(0,0,false,0,1),roll(0,0,false,0,1),roll(0,1,false,0,1),roll(0,2,false,0,1)],gear:Array(12).fill(null),box:[],cap:30,gold:250,pot:0,gems:[1,1],lv:1,xp:0,sp:2,sk:[],best:0,hp:150,run:null},page='',timer,tab=0
+let S=JSON.parse(localStorage.getItem('bellTower2'))||{bag:[roll(0,0,false,0,1),roll(0,0,false,0,1),roll(0,0,false,0,1),roll(0,1,false,0,1),roll(0,2,false,0,1)],gear:Array(12).fill(null),box:[],cap:30,gold:250,pot:0,gems:[1,1],lv:1,xp:0,sp:2,sk:[],best:0,hp:150,run:null},page='',timer,tab=0
 if(S.gear.length===6){
  let old=S.gear
  S.gear=Array(12).fill(null)
  old.forEach((o,i)=>{if(o)S.gear[(i<3?0:6)+o.k]=o})
 }
-S.study??={}
+S.study??={};S.keys??=0
 // Older saves tracked ten-floor bosses only. Reaching the next floor proves a clear.
 S.best=Math.max(S.best||0,5*Math.floor((Math.max(1,S.record||0,S.run?.floor||0)-1)/5))
 if(S.run?.floor%5===0&&S.run.prizes)S.best=Math.max(S.best,S.run.floor)
 for(let o of [...S.bag,...S.box||[],...S.gear,...S.pending||[],...S.run?.pending||[],...S.run?.before?.bag||[],...S.run?.before?.gear||[],...S.run?.prizes||[]])upgradeLegacyItem(o)
 initKit()
 S.box??=[];S.cap=Math.max(30,S.cap||0,S.box.length);S.bagCap=Math.max(30,S.bagCap||0,S.bag.length);S.supply??=3;S.pending??=[]
-const save=()=>localStorage.setItem('bellTower1',JSON.stringify(S)),itemName=o=>setTitle(o.set)+slots[o.k],gemName=['红晶','蓝晶']
+const save=()=>localStorage.setItem('bellTower2',JSON.stringify(S)),itemName=o=>setTitle(o.set)+slots[o.k],gemName=['红晶','蓝晶']
 // Even ids are red, odd ids blue. Original ids 0 and 1 remain level one.
 S.gems??=[]
 while(S.gems.length<12)S.gems.push(0)
@@ -1396,12 +1439,19 @@ function deposit(i){if(S.box.length>=S.cap)return toast('仓库已满');S.box.pu
 function withdraw(i){if(S.bag.length>=S.bagCap)return toast("背包已满");S.bag.push(...S.box.splice(i,1));show('box')}
 function pay(v){if(S.gold<v){toast('金币不足');return false}S.gold-=v;return true}
 
-const boxPrice=300
+function shopLevel(){return Math.floor(S.best/5)*5}
+function boxPrice(){return 300+shopLevel()*20}
+function xpCost(){return 80+S.lv*12}
+function monsterXP(t,f,bonus){
+ let base=[7,14,32,55][t]
+ let scale=(1+Math.floor((f-1)/10)*.65)*Math.max(.02,1-Math.max(0,S.lv-f-1)*.24)
+ return Math.max(1,Math.round(base*scale*(1+Math.min(70,bonus)/100)))
+}
 function shopQuality(n){return n<70?0:n<90?1:2}
 function buy(i){
  if(i!==3)return
  if(S.bag.length>=S.bagCap)return toast('背包已满')
- if(pay(boxPrice)){let o=roll(shopQuality(rand(100)));S.bag.push(o);show('shop');toast('获得 '+quality[o.q]+'色'+itemName(o))}
+ if(pay(boxPrice())){let o=roll(shopQuality(rand(100)),rand(6),false,shopLevel());S.bag.push(o);show('shop');toast('获得 '+quality[o.q]+'色'+itemName(o))}
 }
 
 
@@ -1451,8 +1501,12 @@ function snapshotRun(){
  return JSON.parse(JSON.stringify({bag,gear,gold,gems,bagCap,stock,vial}))
 }
 function boonPower(f){return Math.min(70,25+5*Math.floor((f-1)/10))}
-function enter(f){
- if(page==='gate'&&(!Number.isInteger(f)||f<1||(f-1)%5||f>S.best+1))return
+function challengeBoss(f){
+ if(S.run||page!=='gate'||!Number.isInteger(f)||f<5||f%5||f>S.best)return
+ enter(f,true)
+}
+function enter(f,rematch=false){
+ if(page==='gate'&&!rematch&&(!Number.isInteger(f)||f<1||(f-1)%5||f>S.best+1))return
 let old=S.run,open=dungeon(),walls=Array.from({length:N},(_,i)=>i).filter(i=>!open.has(i))
 let ids=[...open].filter(i=>![start,exitTile,...near(start)].includes(i)),foes={},events={}
 function take(test=()=>true){
@@ -1464,7 +1518,8 @@ let guard=take(i=>i<4*W&&i%W>=4)
 for(let i=0;i<10;i++){
  let t=i===0?(f%10===0?3:f%5===0?2:1):i<=2?1:0
  let id=i===0?guard:take(),kind=i===0?'warden':pick(realm(f)[11].split(' '))
- let hp=Math.round((75+f*15+f*f*.055)*[1,1.85,4.5,(70+Math.min(90,f*1.15))*[1.12,1.45,1,1,1.2,1,1.2,1,1,1.1][chapter(f)%10]][t]*(kind==='stone'?1.35:1))
+ let hp=Math.round((75+f*15+f*f*.055)*[1,1.85,4.5,(33+Math.min(17,f*.17))*[1.12,1.45,1,1,1.2,1,1.2,1,1,1.1][chapter(f)%10]][t]*(kind==='stone'?1.35:1))
+ if(f>10&&t<=1)hp=Math.round(hp*(1.85+Math.min(.8,(f-10)*.012)))
  foes[id]={t,hp,max:hp,guard:i===0,kind,turn:0,atk:Math.round((10+f*1.55)*[1,1.25,1.65,8][t])}
 }
 events[take(deadEnd)]='vault'
@@ -1479,8 +1534,14 @@ if(f===altarFloor)events[take(i=>i>W*7)]='altar'
 events[take()]='well'
 
 for(let n=0;n<6;n++)events[take(i=>!deadEnd(i))]='trap'
-S.run={altarFloor,pending:old?.pending||[],before:old?.before||snapshotRun(),blessing:old?.blessing||[0,0,0],version:2,tally:old?.tally||tally(f),floor:f,pos:start,walls,foes,events,chests:[take(deadEnd),take(),take()],scroll:f%10===0||old?.scroll||false,target:null,q:0,e:0,shield:0,keys:0,boons:old?.boons||[0,0,0],log:'击败金冠守关者 · 精英携带秘库钥匙'}
-travelLeg=null;held=0;queuedWalk=null;path=[];fx=null;show();draw()
+S.run={rematch,altarFloor,pending:old?.pending||[],before:old?.before||snapshotRun(),blessing:old?.blessing||[0,0,0],version:2,tally:old?.tally||tally(f),floor:f,pos:start,walls,foes,events,chests:[take(deadEnd),take(),take()],scroll:f%10===0||old?.scroll||false,target:null,q:0,e:0,shield:0,boons:old?.boons||[0,0,0],log:'击败金冠守关者 · 精英有机会掉落通用钥匙'}
+S.run.silver=S.run.chests[0]
+travelLeg=null;held=0;queuedWalk=null;path=[];fx=null;show()
+if(rematch){
+ let u=S.run
+ u.foes={[guard]:foes[guard]};u.events={};u.chests=[]
+ u.pos=near(guard).find(i=>open.has(i));path=[guard];step()
+}else draw()
 }
 const locked=u=>Object.values(u.foes).some(m=>m.guard)
 function enemy(m){
@@ -1497,22 +1558,26 @@ let enemies=Object.keys(u.foes).map(Number).filter(j=>j!==i)
 let traps=Object.keys(u.events).map(Number).filter(j=>u.events[j]==='trap'&&j!==i)
 let v=route(u.pos,i,[...blocks,...enemies,...traps])||route(u.pos,i,[...blocks,...enemies])||route(u.pos,i,blocks)
 if(!v)return
-if(!v.length&&u.events[i])v=[i]
+if(!v.length&&(u.events[i]||u.chests.includes(i)))v=[i]
 path=v;if(typeof requestAnimationFrame!=="function"||u.foes[path[0]])step()
 }
 function step(){
 let u=S.run;if(!u||page||document.hidden||!path.length||u.target!==null)return
 let i=path.shift()
-if(u.foes[i]){u.target=i;u.chain=0;path=[];u.log='';u.next=Date.now()+1600;cue('battle');openFight(u,u.foes[i])}
+if(u.foes[i]){cooldownClock=Date.now();u.target=i;u.escapeCD=5;u.chain=0;path=[];u.log='';u.next=Date.now()+1600;cue('battle');openFight(u,u.foes[i])}
 else if(i===exitTile){path=[];if(locked(u))return toast('先击败守关者');return enter(u.floor+1)}
 else{
  u.pos=i
- if(u.chests.includes(i)){u.chests=u.chests.filter(x=>x!==i);loot(-1)}
+ if(u.chests.includes(i)){
+  let silver=i===u.silver
+  if(!silver){u.chests=u.chests.filter(x=>x!==i);loot(-1)}
+  else if(!path.length)return inspectCache(i,1)
+ }
  let event=u.events[i]
  if(event){
-  if(event==='vault'&&!u.keys){toast('击败携带金钥匙的精英');path=[];draw();return}
+  if(event==='vault'){if(!path.length)return inspectCache(i,2);draw();return}
   delete u.events[i]
-  if(event==='vault'){u.keys--;loot(-2)}
+  
   if(event==='well'){heal(.45);toast('生命之泉 · 恢复 45% 生命')}
   if(event==='trap'){let loss=Math.min(S.hp-1,Math.ceil(stats()[3]*.09*(1-S.sk[22]*.5)));S.hp=Math.max(1,S.hp-loss);toast(S.sk[22]>=2?'陷阱已拆除':'尖刺陷阱 · 生命 −'+loss);path=[]}
   if(event==='altar'){path=[];show('altar')}
@@ -1524,8 +1589,11 @@ function chooseBoon(j){
 let u=S.run;if(!u||page!=='altar')return
 u.blessing??=[0,0,0];u.blessing[j]+=boonPower(u.floor);show();draw();toast(['攻击','防御','装备幸运'][j]+' +'+boonPower(u.floor)*(j===2?2:1)+'% · 持续至回城')
 }
+function escapeLabel(u){return u.escapeCD?'撤离 '+Math.ceil(Math.min(5,u.escapeCD))+'秒':'撤离'}
 function retreat(){
 let u=S.run;if(!u||u.target===null)return
+if(u.escapeCD)return
+if(u.rematch)return home(true,'撤离挑战')
 u.target=null;u.braced=false;fx=null;u.log='已撤离，敌人保留剩余生命';draw()
 }
 function collectGear(o){
@@ -1553,15 +1621,15 @@ function loot(t){
 let drops=[[icon('coin',30),'coin']]
 let u=S.run,a=stats()
 let money=Math.round((8+rand(12)+u.floor+Math.max(t,0)*10)*(1+S.sk[23]*.2)),L=[money+' 金币'];S.gold+=money;u.tally.gold+=money;u.tally[t>=0?"kills":"chests"]++
-if(t===1){u.keys++;drops.push(['🔑','key']);L.push('秘钥')}
+if(t===1&&rand(100)<65){S.keys++;drops.push(['🔑','key']);L.push('秘钥')}
 if(Math.random()<lootOdds(t,a[4])){
- let q=Math.min(4,(t===-2?1:0)+(t<0?S.sk[25]:0)+(rand(100)<28?1:0)+(rand(100)<6?1:0))
+ let q=Math.min(4,(t===-3?2:t===-2?1:0)+(t<0?S.sk[25]:0)+(rand(100)<28?1:0)+(rand(100)<6?1:0))
  let o=roll(q,rand(6),false,levelAt(u.floor));collectGear(o);drops.push([itemArt(o.k,o.set,36),"bag"]);L.push("Lv."+o.level+" "+quality[o.q]+itemName(o))
 }
 if(rand(100)<12*(1+a[5]/100)){let count=rand(100)<25*S.sk[24]?2:1;let tier=Math.min(4,Math.floor((u.floor-1)/20)+(rand(100)<12?1:0));addPotion(tier,count);drops.push([doseIcon(tier), "pot"]);L.push((tier+1)+'级药水×'+count)}
-if(rand(100)<(t?32:9)){let j=rand(2)+2*rand(1+Math.min(2,Math.floor(u.floor/10)));S.gems[j]++;drops.push([gemArt(j,32),"gem"]);L.push(crystal(j).name)}
+if(t===-3||rand(100)<(t===-2?65:t?32:9)){let j=rand(2)+2*((t===-3?1:0)+rand(1+Math.min(2,Math.floor(u.floor/10))));S.gems[j]++;drops.push([gemArt(j,32),"gem"]);L.push(crystal(j).name)}
 if(!u.scroll&&Math.random()<scrollOdds(u.floor,a[6])){u.scroll=true;drops.push(['📜','back']);L.push('回城符')}
-if(t>=0){S.xp+=Math.round((7+t*10)*(1+a[7]/100));while(S.xp>=100){S.lv++;S.xp-=100;S.sp=budget()-spent();heal(.35);L.push('升级！')}}
+if(t>=0){S.xp+=monsterXP(t,u.floor,a[7]);while(S.xp>=xpCost()){S.xp-=xpCost();S.lv++;S.sp=budget()-spent();heal(.35);L.push('升级！')}}
 if(t===3)delete u.attempt
 if((t===2||t===3)&&u.floor%5===0&&u.floor>S.best){S.best=u.floor;S.sp=budget()-spent();L.push('解锁第'+(S.best+1)+'层')}
 if(u.pending?.length)L.push('背包满 · '+u.pending.length+' 件待安全带回')
@@ -1572,13 +1640,32 @@ if(t>=2){
 }else toast(u.log,true)
 }
 
+function inspectCache(i,cost){
+ let u=S.run;u.cache={i,cost};draw();show('cache')
+}
+function openCache(){
+ let u=S.run
+ if(!u?.cache||page!=='cache')return
+ let {i,cost}=u.cache
+ if(u.pos!==i||S.keys<cost)return
+ if(cost===2&&u.events[i]==='vault')delete u.events[i]
+ else if(cost===1&&u.silver===i&&u.chests.includes(i))u.chests=u.chests.filter(x=>x!==i)
+ else return
+ S.keys-=cost;delete u.cache;show();loot(cost===2?-3:-2);draw()
+}
 function feature(type){
  switch(type){
  case 'trap':return p('M-33 22 -20 -14 -10 10 0 -25 12 8 22 -13 33 22Z','#fc7161',4)+r(-33,19,66,8,'#812b40',2)
 
  case 'altar':return r(-29,14,58,15,'#a888b3',3)+p('M0 -36 22 -12 0 14 -22 -12Z','#cf73ff',3)+p('M0 -31 0 8 -16 -11Z','#f6c4ff')
  case 'well':return e(0,12,30,17,'#b2e9ff',4)+e(0,15,25,11,'#468ce7')+p('M-6 -25 H6 V-13 H18 V-1 H6 V11 H-6 V-1 H-18 V-13 H-6Z','#79ffcf',3)
- default:return r(-28,-20,56,43,type==='vault'?'#9754d5':wood,4,9)+r(-28,-7,56,8,gold,2)+r(-7,-9,14,18,gold,2)+(type==='vault'?p('M0 -37 12 -26 0 -14 -12 -26Z',gold,2):'')
+ default:{
+  let rich=type==='vault',silver=type==='silver',metal=rich?'#ffd160':silver?'#ccf5ff':'#edab5e',body=rich?'#7d48c9':silver?'#347dad':'#934829'
+  return e(0,21,32,9,'#11182f88')+(rich?e(0,0,37,35,'#ffce5738')+p('M-23 -12 -31 -36 -12 -25 0 -42 12 -25 31 -36 23 -12Z',metal,3):'')+
+   r(-30,-21,60,45,body,4,9)+r(-25,-17,50,9,'#ffffff3d',0,4)+pair(r(17,-21,7,45,metal,2,2))+r(-31,-5,62,8,metal,2)+
+   (rich||silver?jewel(0,0,1.15,rich?'#ff69bf':'#8cfcff')+motion('shine',pair(p('M27 -32 29 -25 35 -23 29 -21 27 -15 25 -21 19 -23 25 -25Z','#fff'))):r(-8,-6,16,18,metal,2))+
+   (rich||silver?e(0,0,3,3,ink)+r(-1.5,0,3,6,ink):'')
+ }
  }
 }
 let mountedFloor=null
@@ -1596,7 +1683,7 @@ function draw(){
   if(!wall){
    if(i===exitTile)tile+=g(0,32,.3,portal(),locked(u)?'opacity=".55"':'')
    else if(b)tile+=fieldMonster(b,i)
-   else if(obj||u.chests.includes(i))tile+=g(0,0,.84,feature(obj))
+   else if(obj||u.chests.includes(i))tile+=g(0,0,.84,feature(obj||(i===u.silver?'silver':'bronze')))
    if(path.includes(i))tile+=e(0,0,7,7,'#ffdc75')
   }
   let id='spot'+i,content=tile+r(-40,-40,80,80,'transparent')
@@ -1615,7 +1702,7 @@ function draw(){
  let art=e(0,25,32,12,'#ffdf8e')+e(0,27,30,10,'#17162a99')+g(0,13,.64,hero())+(u.shield?e(0,0,37,37,'#88dfff42'):'')
  if(walker.art!==art){walker.innerHTML=art;walker.art=art}
  if(!travelLeg||travelLeg.run!==u)positionHero(u.pos,u.pos,0)
- $('zoneInfo').innerHTML=`<div class="row"><strong>${area}</strong><span>装备 Lv.${levelAt(u.floor)}　钥匙 ${u.keys}　${u.scroll?'✓ 回城符':'无回城符'}</span></div><div class="row"><span>${locked(u)?'击败金冠守关者':'右上出口已开启'}</span><span>${u.floor%10?'余敌 '+Object.keys(u.foes).length:'首领研习 '+mastery(u.floor)+'/4'}</span></div>`
+ $('zoneInfo').innerHTML=`<div class="row"><strong>${area}</strong><span>装备 Lv.${levelAt(u.floor)}　钥匙 ${S.keys}　${u.scroll?'✓ 回城符':'无回城符'}</span></div><div class="row"><span>${locked(u)?'击败金冠守关者':'右上出口已开启'}</span><span>${u.floor%10?'余敌 '+Object.keys(u.foes).length:'首领研习 '+mastery(u.floor)+'/4'}</span></div>`
  $('encounter').innerHTML=(m?duel(u,m,light):`<div class="legend">${['altar','well','trap','vault'].map((t,i)=>svg(feature(t),'-40 -40 80 80',22,22)+['祭坛','泉水','陷阱','秘库'][i]).join(' ')}</div>`)
  if(fx?.victim&&!page)$('encounter').innerHTML+=duel(u,fx.victim,light)
  fx=null;hud()
@@ -1644,7 +1731,7 @@ function duel(u,m,light){
  if(guard||fx?.kind==='heal')z+=float(107,guard?'冰晶盾':'回复',guard?ice:'#81ffab')
  z+='</g>'
  let status=m.freeze?'冻结 ×'+m.freeze:m.burn?'灼烧中':m.web?'蛛网禁药':m.poison?'中毒 ×'+m.poison:m.mark?'标记 ×'+m.mark:m.fire?'灼烧 ×'+m.fire:m.t===3&&m.hp<m.max/2?'狂暴':'交锋'
- return `<div class="duel ${dead?'finisher':''}"><section class="${skill||fx?.crit||special?'slam':''}" style="--glow:${light}"><div class="row"><h3>${enemy(m)}</h3>${btn('撤离','retreat()')}</div>${meter(Math.max(0,m.hp),m.max)}<div class="theatre">${stretch(z,'0 0 420 260','arena')}<b>${dead?'击破':fx?.parry?'格挡反击':u.braced?'架盾 · 减伤 80%':fx?.skill!=null?skills[fx.skill]:guard?'冰晶盾':fx?.kind==='heal'?'药水':special?action:status}</b></div><div class="row"><strong>护盾 ×${u.shield}${fatigue(m)?`<br><small>治疗 −${fatigue(m)}%</small>`:""}</strong><span>${action?'敌方 · '+action:status}</span><button id="guardKey" class="guardKey" onclick="brace()" ${u.braced||u.guardCD||dead?"disabled":""}>${guardLabel(u)}</button></div>${meter(S.hp,stats()[3],'background:linear-gradient(#88e79c,#21976c)')}</section></div>`
+ return `<div class="duel ${dead?'finisher':''}"><section class="${skill||fx?.crit||special?'slam':''}" style="--glow:${light}"><div class="row"><h3>${enemy(m)}</h3><button id="escapeKey" onclick="retreat()" ${u.escapeCD?'disabled':''}>${escapeLabel(u)}</button></div>${meter(Math.max(0,m.hp),m.max)}<div class="theatre">${stretch(z,'0 0 420 260','arena')}<b>${dead?'击破':fx?.parry?'格挡反击':u.braced?'架盾 · 减伤 80%':fx?.skill!=null?skills[fx.skill]:guard?'冰晶盾':fx?.kind==='heal'?'药水':special?action:status}</b></div><div class="row"><strong>护盾 ×${u.shield}${fatigue(m)?`<br><small>治疗 −${fatigue(m)}%</small>`:""}</strong><span>${action?'敌方 · '+action:status}</span><button id="guardKey" class="guardKey" onclick="brace()" ${u.braced||u.guardCD||dead?"disabled":""}>${guardLabel(u)}</button></div>${meter(S.hp,stats()[3],'background:linear-gradient(#88e79c,#21976c)')}</section></div>`
 }
 
 let audioCtx
@@ -1716,6 +1803,8 @@ function strike(mult,id=0,opening=false){
  let u=S.run,m=u.foes[u.target],a=stats(),crit=rand(100)<a[2],skill=mult!==1
  let [action]=intention(m),v=skill||opening?0:incoming(u,m)
  let d=Math.round(a[0]*mult*(crit?2+.4*S.sk[12]:1)*(m.hp<m.max*.35?1+S.sk[11]*.25:1)*(S.sk[26]?1.4:1)*(action==='硬化'?.5:1))
+ // Later soldiers resist burst damage. Basic attacks and persistent effects bypass armor.
+ if(skill&&m.t<2&&u.floor>10)d=Math.round(d*(m.t===1?.78:.83))
  if(m.t===3){u.attempt=u.floor;d=Math.round(d*chapterPower(u.floor))}
  d=bossStrike(u,m,skill&&id===0,d)
  if(!skill&&m.mark){d=Math.round(d*(1+.12*S.sk[27]));m.mark--}
@@ -1794,7 +1883,7 @@ if(typeof requestAnimationFrame==='function')requestAnimationFrame(travelFrame)
 let cooldownClock=0
 function tickCooldowns(u,tenths){
  let changed=false
- for(let key of [...actives.map(cdKey),'potCD','guardCD'])if(u[key]>0){
+ for(let key of [...actives.map(cdKey),'potCD','guardCD','escapeCD'])if(u[key]>0){
   let prev=u[key]
   u[key]=Math.max(0,Math.round(prev*10)-tenths)/10
   if(Math.ceil(prev)!==Math.ceil(u[key]))changed=true
@@ -1817,6 +1906,8 @@ setInterval(()=>{
  if(u.target!==null&&now>=u.next){u.next=now+beat(u.foes[u.target]);strike(1);draw()}
  else if(refresh){
   hud()
+  let esc=$('escapeKey')
+  if(esc&&u.target!==null){esc.textContent=escapeLabel(u);esc.disabled=!!u.escapeCD}
   let b=$('guardKey')
   if(b&&u.target!==null){b.textContent=guardLabel(u);b.disabled=!!(u.braced||u.guardCD)}
  }
@@ -1862,6 +1953,7 @@ function refund(o){
 function socket(i,j,position,src='bag'){
  if(page!=='forge'||tab!==1||!['bag','gear'].includes(src))return
  let o=S[src][i]
+ if(src==='gear'&&j!==null&&j%2!==(i<6?0:1))return
  if(!o||!Number.isInteger(position)||position<0||position>=o.sockets.length)return
  let old=o.sockets[position]
  if(j===null){
